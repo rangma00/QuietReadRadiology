@@ -1,0 +1,138 @@
+# QuietRead: text for the hackathon project page
+
+Paste each section into the matching field on hackathon.rsna.org. Fields marked (required) must be filled before the team lead can submit. Edit anything that does not match what you did.
+
+## Project name (required)
+
+QuietRead
+
+## Tagline
+
+Every call answered. No read interrupted.
+
+## Category (required)
+
+Choose from the organisers' list. Likely fits: workflow, operations or communication.
+
+## Problem statement (required)
+
+Radiologists are interrupted constantly, and the interruptions cause errors. In a 2024 study the resident on call was interrupted 46 times in a night, about three times an hour. In a 2022 study, the people taking the calls spent only 52% of their time reading, never went more than 20 minutes without an interruption, and took six minutes longer to read each interrupted CT. Chat has added to it: one reading room logged about 50 instant-message interruptions per shift.
+
+Hospitals know a fix. A person who takes the reading room's calls cut interruptions by 71% and brought report turnaround down from 75 to 44 minutes. But that needs a trained person at the desk on every shift.
+
+## Intended users
+
+The radiologist or trainee who takes the reading room's calls and messages, especially on call. Also the people asking: technologists, nurses and referring doctors who are waiting for an answer.
+
+## How you solved it (required)
+
+QuietRead is an AI reading room coordinator, working by phone and by chat.
+
+It is built from two radiologists’ lists of what a reading room is asked, in six groups: results, ordering, contrast and MR safety, technologists, the radiologist’s own lookups while reporting, and logistics. Every question goes to one of three zones.
+
+- **Green:** answered in full from the worklist, the call schedule or a department document, with the source named.
+- **Yellow:** answered from policy, then confirmed or changed by the radiologist with one click, between cases.
+- **Red:** the radiologist in person. Urgent questions are put through at once with who is asking, the patient and the question in one line. The rest wait in a quiet queue with what the record says.
+
+Of 56 sample questions from two radiologists, the prototype answers 38 in full, 17 for the radiologist to confirm or decide, and puts 1 straight through.
+
+It also saves the radiologist's own lookups. A Brief for each exam gathers what they would otherwise leave the images to find: surgical notes, radiation therapy, medications, immune status, lines and tubes, labs, prior reports and microbiology. For a critical result, it pages the ordering clinician and writes the documentation line with the date and time.
+
+It then uses the questions as information:
+
+- **Answers before anyone asks.** An order moves from ordered, to booked, to scanned, to signed, and each stage raises predictable questions. QuietRead checks every open order and sends the answer ahead, or puts the decision to the radiologist early. In the demo, a pacemaker question that would have arrived as an urgent call, with the patient already on the MRI table, is settled beforehand.
+- **A worry signal.** When three different teams ask routine questions about the same patient within half an hour, and nobody says "urgent", QuietRead moves that scan to the top of the reading list and says why.
+
+## How we thought about it
+
+We started from the interruption studies and asked what a human reading room coordinator does. Then we looked at the log of questions such a desk would collect, and realised the questions themselves are data that nobody uses. That changed the goal from answering calls to making them unnecessary, with a measure to match: questions per 10 orders.
+
+Safety shaped the design more than anything else. The coordinator passes on what is already on record and never forms an opinion.
+
+## The prompt that unlocked it
+
+"From order to report, imaging orders move from one state to another. For each step, identify what questions could come up and still need answering, and answer them proactively."
+
+## What broke or surprised us
+
+- The first interface was cluttered and needed scrolling. It was rebuilt as a single screen of three panes.
+- The first screen opened empty, which showed nothing. The demo now opens mid-afternoon.
+- An early pitch claimed QuietRead could give radiologists back "half their day". The study behind that figure covered only the people taking the calls, so the claim was cut back.
+- One statistic we wanted to use had no source we could find, so we removed it.
+- Checking every figure against the original abstract turned up a better one than we had: turnaround falling from 75 to 44 minutes.
+
+## What we cut
+
+- A live phone line and speech handling beyond the browser's own microphone.
+- A language model for sorting questions. The prototype uses fixed wording rules, with the safety checks kept in code.
+- Connections to real hospital systems.
+
+## Link to your code repository (required)
+
+Add your repository link here.
+
+## Live demo link
+
+Add the hosted link here. The app is a static site, so GitHub Pages works.
+
+## Video or slides
+
+Add a link to the slides (pitch.html once hosted) or to a 60 to 90 second video. A script is at the end of this file.
+
+## Tools you used (required)
+
+Claude Code. Plain HTML, CSS and JavaScript with no framework or build step.
+
+## Data you used (required)
+
+No real patient data. The worklist, call schedule, reports and the afternoon of questions are fictional and were written for the demo. The protocol book, contrast policy, MR safety policy and order guide are sample documents written for the demo. The figures on the evidence tab come from published studies, each checked against its PubMed abstract.
+
+## Confirmation of no real patient data (required)
+
+Yes. The project uses no real patient data.
+
+## Known limitations
+
+- Questions are sorted by fixed wording rules, which will mis-sort phrasings they were not written for.
+- The drop in calls in the demo comes from a scripted afternoon and is not a measurement.
+- The worry signal is a hypothesis. Nobody has shown that questions to radiology predict deterioration.
+- The value estimate assumes QuietRead handles the same share of calls as a human assistant did in one study.
+
+## What would have to be true before anyone relied on this
+
+- It runs in listen-only mode beside the current process first, with its draft replies compared to what staff said.
+- The urgent check is tested on real calls, with no urgent call held.
+- The department supplies and signs off its own approved rules.
+- Callers are verified before any patient information is shared.
+
+## What's next
+
+- A language model for sorting, with the urgent check and word-for-word quoting kept in code.
+- A pilot in listen-only mode on one on-call service, measuring questions per 10 orders and interruptions per shift.
+- A test of the worry signal against outcomes.
+- Marking wording in a draft report that has led to questions before.
+
+---
+
+# 75-second video script
+
+1. (0 to 10 s) The title, then the Live screen. "Radiologists are interrupted all day by questions. One resident on call was interrupted 46 times in a night."
+2. (10 to 25 s) The Live screen. "QuietRead is an AI reading room coordinator. It answers from the record, prepares clinical answers for approval, and puts through only what is urgent."
+3. (25 to 40 s) Type "What does Helen Novak's chest X-ray show?" It refuses, because the report is unsigned. Approve one prepared answer.
+4. (40 to 55 s) Press N twice. "Three teams ask about one patient. Nobody says urgent. His scan moves from fourth to first."
+5. (55 to 70 s) Switch on "Answer before they call" and play. "Most questions are predictable, so it answers them first. Twenty questions become twelve."
+6. (70 to 75 s) "QuietRead. Every call answered. No read interrupted."
+
+# Five-minute presentation run sheet
+
+| Time | What | Where |
+|---|---|---|
+| 0:00 | The title, 46 interruptions a night, what it costs, chat | Slides 1 to 4 |
+| 0:50 | The known fix | Slide 5 |
+| 1:10 | Live demo: one question from each bucket using the buttons, including an unsigned report and “Patient got hives after contrast”. Confirm one yellow answer. | App, Live tab |
+| 2:10 | The turn: "the questions are the signal" | Slide 7 |
+| 2:25 | Press N twice for the worry signal | App |
+| 2:55 | Press P, decide the three early questions, press A | App |
+| 3:40 | Shift report: 20 questions become 12 | App, Shift report tab |
+| 4:00 | What it is worth, safety | Slides 11 and 12 |
+| 4:40 | Close | Slide 13 |

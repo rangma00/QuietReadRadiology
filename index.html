@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuietRead: every call answered, no read interrupted</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#live"><img src="logo.svg" alt="" width="26" height="26"><span>Quiet<b>Read</b></span></a>
+    <nav class="nav">
+      <a href="#live" data-view="live">Live <span class="count zero" id="nav-count">0</span></a>
+      <a href="#questions" data-view="questions">Questions</a>
+      <a href="#brief" data-view="brief">Brief</a>
+      <a href="#ahead" data-view="ahead">Ahead</a>
+      <a href="#report" data-view="report">Report</a>
+      <a href="#kb" data-view="kb">Knowledge</a>
+      <a href="#evidence" data-view="evidence">Evidence</a>
+      <a href="#safety" data-view="safety">Safety</a>
+    </nav>
+    <span class="top-note">Demo data</span>
+    <button class="btn small" data-act="theme" title="Switch between light and dark">Dark</button>
+    <a class="btn small" href="pitch.html">The pitch</a>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="guide"></div>
+  <div id="tip" role="tooltip"></div>
+  <div id="toast" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/kb.js"></script>
+  <script src="js/brain.js"></script>
+  <script src="js/journey.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
