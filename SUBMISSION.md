@@ -105,6 +105,22 @@ Yes. The project uses no real patient data.
 - The department supplies and signs off its own approved rules.
 - Callers are verified before any patient information is shared.
 
+## Architecture
+
+- **Who asks:** chat today. Hospital messaging, a phone line with speech to text, and staff sign-on to prove who is asking are connections still to make.
+- **QuietRead, inside the hospital network:** (1) safety rules in code, run first; (2) understanding the question, rule-based today and the only step a language model would replace; (3) answering from the record, word for word, with the source; (4) the quiet queue, early answers and worry signal; (5) a log of every question and answer.
+- **The hospital's systems, read-only first:** orders and schedule (HL7 messages), signed reports (HL7 results feed), the chart (FHIR), the on-call schedule and paging, and the department's own policy documents. All of these are mock data in the prototype.
+
+## Path to a department
+
+Each step has a test it must pass before the next. Nothing beyond the first has been done.
+
+1. **Prototype (today).** The logic and safety rules on 56 questions from two radiologists, with fictional data. Test: radiologists agree with how each question is sorted.
+2. **Connect.** Read-only feeds, staff sign-on, the department's own policies, a security and privacy review. Test: it answers the 56 questions from real records in a test system.
+3. **Listen only.** It drafts an answer to every real question and nobody relies on the drafts. Test: drafts match what staff said, and no urgent call was held.
+4. **Green only.** It answers status, schedule, protocol and signed-report questions on one service. Test: interruptions per shift fall and no wrong answer causes harm.
+5. **Yellow and ahead.** Prepared answers for one-click approval, answers sent before anyone asks, the worry signal. Test: radiologists keep it switched on.
+
 ## What's next
 
 - A language model for sorting, with the urgent check and word-for-word quoting kept in code.
@@ -135,4 +151,5 @@ Yes. The project uses no real patient data.
 | 2:55 | Press P, decide the three early questions, press A | App |
 | 3:40 | Shift report: 20 questions become 12 | App, Shift report tab |
 | 4:00 | What it is worth, safety | Slides 11 and 12 |
-| 4:40 | Close | Slide 13 |
+| 4:30 | How it is built, and the five steps to a department | Slides 13 and 14 |
+| 4:50 | Close | Slide 15 |

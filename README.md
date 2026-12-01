@@ -15,7 +15,7 @@ Open `index.html` in a browser. Nothing needs installing and there is no server.
 - The demo opens at 13:51 on a scripted afternoon, with eleven questions already handled.
 - Press **N** for the next question, type your own, or pick from the “Try a question” list: 56 questions that two radiologists told us the reading room gets, in six groups.
 - Press **G** for the demo guide and the full list of shortcuts.
-- `pitch.html` is the slide deck. Arrow keys move, **N** shows speaker notes.
+- `pitch.html` is the slide deck. Arrow keys move. The key points for each slide show at the side; **N** hides them.
 
 ## Built from what radiologists are asked
 
@@ -53,6 +53,12 @@ The same tab handles a critical result: it pages the ordering clinician, and whe
 - **Real:** the sorting of questions, the replies and their sources, the approval step, the order-journey checks, the worry signal, the timeline and the counts all run in the browser.
 - **Simulated:** the worklist, call schedule, reports and the afternoon's questions are fictional. The protocol book, contrast policy, MR safety policy and order guide are sample documents written for the demo, and are not clinical guidance.
 - **Not built:** a live phone line, a language model, and connections to hospital systems. Questions are sorted by fixed wording rules in `js/brain.js`, which marks where a model would plug in.
+
+## From prototype to a department
+
+The prototype is the middle of the system: the safety rules, the answers, the quiet queue and the log. The edges are mock data today and standard connections in a department: HL7 feeds for orders, schedule and signed reports, the record's FHIR interface for the chart, the paging system, staff sign-on, and the department's own policies.
+
+The path has five steps, each with a test before the next: prototype (today), connect read-only, listen only, green answers only on one service, then yellow answers and answering ahead. Slides 13 and 14 of `pitch.html` show the architecture and the steps. Nothing beyond the prototype has been done.
 
 ## The evidence behind it
 
