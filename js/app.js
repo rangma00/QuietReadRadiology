@@ -377,7 +377,7 @@
     const st = stats();
     return `
     <div class="report">
-      <div class="page-head"><h1>Shift report</h1><p>Without a coordinator, every one of these questions reaches the radiologist in the middle of a read. ${st.per10.toFixed(1)} questions for every 10 orders.</p></div>
+      <div class="page-head"><h1>Shift report</h1><p>Without a coordinator, every one of these questions reaches the radiologist in the middle of a read. ${st.per10.toFixed(1)} questions for every 10 orders. It is ${clock(S.now)}, and the shift began at ${clock(START)}. <a href="#live">See each question on the Live tab.</a></p></div>
       <div class="tiles">
         <div class="tile"><span>Interruptions without QuietRead</span><b>${st.n + st.headed}</b><small>one per question</small></div>
         <div class="tile key"><span>Interruptions with QuietRead</span><b>${st.through}</b><small>urgent only</small></div>
@@ -644,7 +644,7 @@
 
   function render() {
     const h = location.hash.replace(/^#/, '');
-    S.view = VIEWS[h] ? h : 'live';
+    S.view = VIEWS[h] ? h : 'report';   // with no tab chosen, the demo opens on the shift so far
     // Keep whatever has been typed into open boxes.
     document.querySelectorAll('textarea[id^="reply-"]').forEach((t) => {
       const c = S.calls.find((x) => 'reply-' + x.id === t.id);
