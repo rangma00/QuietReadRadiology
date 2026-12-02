@@ -141,15 +141,16 @@ Each step has a test it must pass before the next. Nothing beyond the first has 
 
 # Five-minute presentation run sheet
 
+One switch to the demo and one switch back.
+
 | Time | What | Where |
 |---|---|---|
 | 0:00 | The title, one radiologist’s afternoon, 46 interruptions a night, what it costs, chat | Slides 1 to 5 |
-| 0:50 | The known fix | Slide 6 |
-| 1:10 | Live demo: play four of the radiologist’s callers from the “Try one of 83 questions” list (caller 1, 7, 16, and 25, the contrast reaction). Open one answer’s source text. Ask for an unsigned report. Confirm one yellow answer. | App, Live tab |
-| 2:10 | The turn: "the questions are the signal" | Slide 9 |
-| 2:25 | Press N twice for the worry signal | App |
-| 2:55 | Press P, decide the three early questions, press A | App |
-| 3:40 | The shift so far: 46 questions become 36 | App, Today tab |
-| 4:00 | What it is worth, safety | Slides 12 and 13 |
+| 0:50 | The known fix, and the three zones | Slides 6 and 7 |
+| 1:20 | The turn: "the questions are the signal". The worry signal. One step ahead. | Slides 8 to 10 |
+| 2:00 | Switch to the demo, on the Live tab. Play four of the radiologist’s callers from the “Try one of 83 questions” list: caller 1, 7, 16, and 25, the contrast reaction. Open one answer’s source text. Confirm the yellow card. | Slide 11, then the app |
+| 3:00 | Press N twice: the worry signal moves a scan from fourth to first. | App, Live tab |
+| 3:20 | Press P for “Stay one step ahead”, send the three early decisions, press A to play the shift. Open the Today tab: 46 questions become 36. | App |
+| 4:00 | Switch back. What it is worth, safety. | Slides 12 and 13 |
 | 4:30 | How it is built, and the five steps to a department | Slides 14 and 15 |
 | 4:50 | Close, with the ask | Slide 16 |

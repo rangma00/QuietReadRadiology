@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuietRead: the pitch</title>
-<link rel="icon" type="image/svg+xml" href="logo.svg?v=20261202c">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=20261202d">
 <style>
   :root { --bg:#0e1116; --pane:#161a22; --pane-2:#1e232d; --line:#2a303c; --ink:#e8eaf0; --ink-2:#aab1c0; --muted:#7b8496;
           --mint:#4fd1b5; --coral:#f0706a; --amber:#e8b04a; --blue:#6ea8fe; --notes: 340px; }
@@ -226,7 +226,7 @@
 
 <section class="slide">
   <p class="eyebrow">An AI reading room coordinator</p>
-  <img class="mark" src="logo.svg?v=20261202c" alt="QuietRead logo">
+  <img class="mark" src="logo.svg?v=20261202d" alt="QuietRead logo">
   <div class="brand">Quiet<b>Read</b></div>
   <p class="sub">Every call answered. No read interrupted.</p>
   <p class="team">Clinical leads: <b>Mannudeep K Kalra, MD</b> and <b>Prashant Nagpal, MD FSCCT</b><br>Project lead: <b>Mahesh Ranganath</b></p>
@@ -342,31 +342,6 @@
 </section>
 
 <section class="slide">
-  <p class="eyebrow">Live demo</p>
-  <h2>One screen: the conversation and the quiet queue.</h2>
-  <div class="mock">
-    <div class="line"><span><span class="d g"></span>Reading undisturbed for <b>18 min</b></span><span><b>21</b> green</span><span><b>9</b> yellow</span><span><b>7</b> red</span><span><b>3</b> interruptions</span></div>
-    <div class="box"><h4>Coordinator</h4><p class="q">What did the report say for James Whitfield?</p><p class="a">Signed by Dr. Patel at 09:50, word for word: “No acute intracranial abnormality.”</p><p class="q">Patient got hives after contrast.</p></div>
-    <div class="box"><h4>Quiet queue</h4><p class="c r">Red · put through</p><p class="c y">Yellow · confirm · eGFR 26, contrast?</p><p class="c">Image check: patient on the table</p></div>
-  </div>
-  <a class="btn" href="index.html#live">Open the demo</a>
-  <ul class="say">
-    <li>The demo opens at 13:51, six hours into an eight-hour shift: 37 questions handled.</li>
-    <li>The morning is the 25 callers from the opening story.</li>
-    <li>Played live from that list: caller 1 (images not in yet), caller 7 (520 lb patient), caller 16 (pregnant, head CT), caller 25 (contrast reaction).</li>
-    <li>Two red examples: a stroke code and a contrast reaction. Both reach the radiologist at once. QuietRead gets out of the way.</li>
-    <li>Each answer opens to the exact source text it came from.</li>
-    <li>Each question goes to the radiologist who owns it: whoever signed the report, whose list the exam is on, or the section on the call schedule.</li>
-    <li>“Viewing as” shows one radiologist’s own screen. They see only their own items.</li>
-    <li>A yellow answer is confirmed with one click.</li>
-    <li>A signed report is quoted. An unsigned one is never shared.</li>
-    <li>An image check goes to the top of the queue. A contrast reaction goes straight through.</li>
-    <li>Chart: what the radiologist would look up for the exam being read, already gathered.</li>
-    <li>It quotes the record. It never forms an opinion.</li>
-  </ul>
-</section>
-
-<section class="slide">
   <p class="sub" style="margin:0 0 3vh">That’s useful. It isn’t the idea.</p>
   <h1>The questions aren’t noise.<br><span class="mint">They’re the signal.</span></h1>
   <ul class="say">
@@ -417,6 +392,33 @@
     <li>Where the record has the answer, QuietRead sends it before anyone asks.</li>
     <li>Where judgement is needed, the radiologist decides early, at a break.</li>
     <li>A pacemaker call, with the patient already on the table, never happens.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Live demo</p>
+  <h2>Everything so far, on one screen.</h2>
+  <div class="mock">
+    <div class="line"><span><span class="d g"></span>Reading undisturbed for <b>18 min</b></span><span><b>21</b> green</span><span><b>9</b> yellow</span><span><b>7</b> red</span><span><b>3</b> interruptions</span></div>
+    <div class="box"><h4>Coordinator</h4><p class="q">What did the report say for James Whitfield?</p><p class="a">Signed by Dr. Patel at 09:50, word for word: “No acute intracranial abnormality.”</p><p class="q">Patient got hives after contrast.</p></div>
+    <div class="box"><h4>Quiet queue</h4><p class="c r">Red · put through</p><p class="c y">Yellow · confirm · eGFR 26, contrast?</p><p class="c">Image check: patient on the table</p></div>
+  </div>
+  <a class="btn" href="index.html#live">Open the demo</a>
+  <ul class="say">
+    <li>The demo opens at 13:51, six hours into an eight-hour shift: 37 questions handled.</li>
+    <li>The morning is the 25 callers from the opening story.</li>
+    <li>Played live from that list: caller 1 (images not in yet), caller 7 (520 lb patient), caller 16 (pregnant, head CT), caller 25 (contrast reaction).</li>
+    <li>Two red examples: a stroke code and a contrast reaction. Both reach the radiologist at once. QuietRead gets out of the way.</li>
+    <li>Each answer opens to the exact source text it came from.</li>
+    <li>Then two more questions arrive. Three teams have now asked about one patient, and his scan moves from fourth to first.</li>
+    <li>Last, “Stay one step ahead” is switched on and the shift replays: 46 questions become 36.</li>
+    <li>Each question goes to the radiologist who owns it: whoever signed the report, whose list the exam is on, or the section on the call schedule.</li>
+    <li>“Viewing as” shows one radiologist’s own screen. They see only their own items.</li>
+    <li>A yellow answer is confirmed with one click.</li>
+    <li>A signed report is quoted. An unsigned one is never shared.</li>
+    <li>An image check goes to the top of the queue. A contrast reaction goes straight through.</li>
+    <li>Chart: what the radiologist would look up for the exam being read, already gathered.</li>
+    <li>It quotes the record. It never forms an opinion.</li>
   </ul>
 </section>
 
@@ -518,7 +520,7 @@
 </section>
 
 <section class="slide">
-  <img class="mark small" src="logo.svg?v=20261202c" alt="">
+  <img class="mark small" src="logo.svg?v=20261202d" alt="">
   <p class="sub" style="margin:0 0 3vh">We can’t train more radiologists by next year.</p>
   <h1>We can give back <span class="mint">the hours the phone takes.</span></h1>
   <p class="sub">QuietRead. Every call answered. No read interrupted.</p>
@@ -537,7 +539,7 @@
 
 <aside id="notes"><h3>Key points</h3><ul id="notes-list"></ul><p class="src" id="notes-src"></p></aside>
 <div class="bar">
-  <span><img class="bar-mark" src="logo.svg?v=20261202c" alt=""><kbd>←</kbd><kbd>→</kbd> move <kbd>N</kbd> key points <kbd>F</kbd> full screen</span>
+  <span><img class="bar-mark" src="logo.svg?v=20261202d" alt=""><kbd>←</kbd><kbd>→</kbd> move <kbd>N</kbd> key points <kbd>F</kbd> full screen</span>
   <button id="prev" aria-label="Previous slide">‹</button>
   <div class="dots" id="dots"></div>
   <span id="count"></span>
