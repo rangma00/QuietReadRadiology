@@ -46,7 +46,7 @@ Every question is routed to one radiologist: whoever signed the report, or whose
 
 ## For the radiologist's own lookups
 
-The **Radiologists’ questions** tab, set apart at the end of the tab bar under “Built from”, is the data the demo was built from. It lists every question the two radiologists gave us, by group, with the zone each one lands in. Click a question to see it handled on the Live screen.
+The **Radiologists’ questions** tab, set apart at the end of the tab bar under “Background”, is the data the demo was built from. It lists every question the two radiologists gave us, by group, with the zone each one lands in. Click a question to see it handled on the Live screen.
 
 A second radiologist listed what they look up for themselves while reporting. The **Chart** tab gathers it for the exam being read: surgical notes, radiation therapy, medications of note, immune status, lines and tubes, lab values, prior reports and microbiology, each with its date and source, and with items that matter for this exam flagged.
 

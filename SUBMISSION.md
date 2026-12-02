@@ -85,7 +85,7 @@ Claude Code. Plain HTML, CSS and JavaScript with no framework or build step.
 
 ## Data you used (required)
 
-No real patient data. The worklist, call schedule, reports and the afternoon of questions are fictional and were written for the demo. The protocol book, contrast policy, MR safety policy and order guide are sample documents written for the demo. The figures on the evidence tab come from published studies, each checked against its PubMed abstract.
+No real patient data. The worklist, call schedule, reports and the afternoon of questions are fictional and were written for the demo. The protocol book, contrast policy, MR safety policy and order guide are sample documents written for the demo. The figures on the Research tab come from published studies, each checked against its PubMed abstract.
 
 ## Confirmation of no real patient data (required)
 

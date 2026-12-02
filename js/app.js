@@ -578,7 +578,7 @@
     </div>`;
   }
 
-  /* ---------------- Evidence and value ---------------- */
+  /* ---------------- Research: published studies and what the time is worth ---------------- */
 
   // Each figure was checked against the paper's PubMed abstract, except where the note says otherwise.
   const EVIDENCE = [
@@ -606,7 +606,7 @@
     return `
     <div class="evi">
       <section class="pane">
-        <header class="pane-head"><h2>What the research measured</h2><span>Each figure checked against the paper’s abstract</span></header>
+        <header class="pane-head"><h2>What studies of reading room interruptions found</h2><span>Each figure checked against the paper’s abstract</span></header>
         <div class="pane-body"><ul class="facts">${EVIDENCE.map(([n, what, who, pmid]) => `<li><b>${n}</b><p>${what}</p><a href="https://pubmed.ncbi.nlm.nih.gov/${pmid}/" target="_blank" rel="noopener">${who}</a></li>`).join('')}</ul></div>
       </section>
       <section class="pane">
@@ -650,7 +650,7 @@
   /* ---------------- Shell ---------------- */
 
   const VIEWS = { live: viewLive, questions: viewQuestions, brief: viewBrief, ahead: viewAhead, report: viewReport, kb: viewKb, evidence: viewEvidence, safety: viewSafety };
-  const TABS = ['report', 'live', 'brief', 'ahead', 'kb', 'evidence', 'safety', 'questions'];
+  const TABS = ['report', 'live', 'brief', 'ahead', 'kb', 'safety', 'questions', 'evidence'];
 
   function render() {
     const h = location.hash.replace(/^#/, '');
