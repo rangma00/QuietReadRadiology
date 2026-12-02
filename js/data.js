@@ -241,6 +241,7 @@
       ['MRI tech', 'staff', 'Patient can’t hold breath and keeps moving. What do I switch to?'],
       ['CT tech', 'staff', 'Scanner is down. Where do I send the patient?'],
       ['CT tech', 'staff', 'Patient got hives after contrast.'],
+      ['CT technologist, CT 1', 'staff', 'Hey, this is the tech again, from CT 1 this time. I have got another one for you. I have a patient for a biphasic liver CT, but he has an IV in the right hand. The protocol says we can’t use anything below the antecubital. The patient refuses to get another IV. What do you want me to do?'],
     ] },
     { bucket: 'Radiologist, while reporting', items: [
       ['Radiologist', 'staff', 'Any surgical notes on Samuel Ortiz?'],

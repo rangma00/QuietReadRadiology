@@ -100,6 +100,18 @@
       return logged('Technologists', 'Radiologist asked to supervise a scan', `I have put this at the top of the radiologist’s queue: you need either a protocol or the radiologist in the room. Our protocol book says: ${c.text} Please keep the patient comfortable and do not start until you hear back.`, c.source,
         { type: 'Supervision requested: patient in the room', title: `${call.caller}`, detail: `The order says to call the radiologist to supervise. They ask: “${sentences(t).slice(-1)[0]}”`, priority: true });
     })(),
+    ({ t, call }) => /\biv\b.{0,40}\b(hand|wrist)\b|below (the )?(ac|antecubital)\b|refus\w* (to get |to have )?(another|a new|a second) (iv|line)\b/i.test(t) && (() => {
+      const liver = /liver|biphasic|arterial/i.test(t), p = cite('protocol', 'power-injection'), l = cite('protocol', 'liver-biphasic');
+      const body = QR.rota.find((r) => r.area === 'body');
+      const basis = [{ label: 'The technologist’s note', text: `${call.caller}: “${t.trim()}”` }, { label: p.source, text: p.text }];
+      if (liver) basis.push({ label: l.source, text: l.text });
+      basis.push({ label: 'Options the protocol book allows', text: 'Inject through the hand line at no more than 1.5 mL a second and accept a weaker arterial phase. Or scan the portal venous phase only. Or rebook once a larger line has been placed, with ultrasound guidance if needed.' });
+      const r = handoff('Technologists', 'Access does not meet the protocol', basis, 'Go ahead through the hand line at no more than 1.5 mL a second. I accept a limited arterial phase. ');
+      r.zone = 'yellow';
+      r.reply = `That is outside the protocol, so it is the radiologist’s call. Our protocol book says: ${p.text} I have put it in front of ${body ? body.who : 'the body radiologist'} with the options, marked “patient in the room”. Do not inject faster than 1.5 mL a second through the hand line, and wait until you hear back, which will be within minutes.`;
+      r.source = p.source;
+      return r;
+    })(),
     ({ t }) => /bismuth/i.test(t) && (() => { const c = cite('dose', 'bismuth'); return green('Radiation dose', 'Bismuth shields', `No. ${c.text}`, c.source); })(),
     ({ t }) => /lead (shield|apron)|shield on (her|his|their|the)|\bshielding\b/i.test(t) && (() => {
       const c = cite('dose', 'shielding'), upset = /upset|complain|angry|threat|report (it |this )?to/i.test(t);

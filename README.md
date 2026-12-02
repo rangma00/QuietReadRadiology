@@ -13,7 +13,7 @@ This is a hackathon prototype for the RSNA 2026 Vibe Coding Hackathon. It uses n
 Open `index.html` in a browser. Nothing needs installing and there is no server.
 
 - The demo opens at 13:51, nearly six hours into one eight-hour shift (08:00 to 16:00), with 37 questions already handled. The morning is one radiologist’s own account of 25 callers; the afternoon is scripted to show the worry signal and answering ahead.
-- Press **N** for the next question, type your own, or pick from the “Try a question” list: 82 questions that two radiologists told us the reading room gets. That is six groups, plus one radiologist’s shift of 25 callers retold in order.
+- Press **N** for the next question, type your own, or pick from the “Try a question” list: 83 questions that two radiologists told us the reading room gets. That is six groups, plus one radiologist’s shift of 25 callers retold in order.
 - Press **G** for the demo guide and the full list of shortcuts.
 - `pitch.html` is the slide deck. Arrow keys move. The key points for each slide show at the side; **N** hides them.
 
@@ -25,7 +25,7 @@ Two radiologists gave us the questions a reading room gets, in six groups: resul
 - **Yellow:** answered from policy, and the radiologist confirms or changes it with one click, between cases.
 - **Red:** the radiologist in person. Urgent questions are put through at once with a one-line summary. The rest wait in a quiet queue.
 
-Of the 82 sample questions, the prototype answers 51 in full, prepares 25 for the radiologist to confirm, and sends 6 to the radiologist in person. The first radiologist sorted the second radiologist’s 25 callers into zones, and the prototype follows that sorting. In that shift (26 calls, because the first rings twice), 13 are answered in full, 8 are confirmed between cases, 3 possible report errors go to the top of the signing radiologist’s list with the report and priors open, and 2 interrupt at once: a contrast reaction and a possible clot seen by a technologist.
+Of the 83 sample questions, the prototype answers 51 in full, prepares 26 for the radiologist to confirm, and sends 6 to the radiologist in person. The first radiologist sorted the second radiologist’s 25 callers into zones, and the prototype follows that sorting. In that shift (26 calls, because the first rings twice), 13 are answered in full, 8 are confirmed between cases, 3 possible report errors go to the top of the signing radiologist’s list with the report and priors open, and 2 interrupt at once: a contrast reaction and a possible clot seen by a technologist.
 
 ## What it does
 

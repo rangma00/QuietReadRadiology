@@ -34,7 +34,7 @@ It is built from two radiologists’ lists of what a reading room is asked, in s
 - **Yellow:** answered from policy, then confirmed or changed by the radiologist with one click, between cases.
 - **Red:** the radiologist in person. Urgent questions are put through at once with who is asking, the patient and the question in one line. The rest wait in a quiet queue with what the record says.
 
-Of 82 sample questions from two radiologists, the prototype answers 51 in full, prepares 25 for the radiologist to confirm, and sends 6 to the radiologist in person. One radiologist sorted the other’s 25 callers into zones, and the prototype follows that sorting: of those 26 calls, 13 are answered in full, 8 are confirmed between cases, 3 possible report errors go to the top of the signing radiologist’s list, and 2 interrupt at once.
+Of 83 sample questions from two radiologists, the prototype answers 51 in full, prepares 26 for the radiologist to confirm, and sends 6 to the radiologist in person. One radiologist sorted the other’s 25 callers into zones, and the prototype follows that sorting: of those 26 calls, 13 are answered in full, 8 are confirmed between cases, 3 possible report errors go to the top of the signing radiologist’s list, and 2 interrupt at once.
 
 It also saves the radiologist's own lookups. A Brief for each exam gathers what they would otherwise leave the images to find: surgical notes, radiation therapy, medications, immune status, lines and tubes, labs, prior reports and microbiology. For a critical result, it pages the ordering clinician and writes the documentation line with the date and time.
 
@@ -115,8 +115,8 @@ Yes. The project uses no real patient data.
 
 Each step has a test it must pass before the next. Nothing beyond the first has been done.
 
-1. **Prototype (today).** The logic and safety rules on 82 questions from two radiologists, with fictional data. Test: radiologists agree with how each question is sorted.
-2. **Connect.** Read-only feeds, staff sign-on, the department's own policies, a security and privacy review. Test: it answers the 82 questions from real records in a test system.
+1. **Prototype (today).** The logic and safety rules on 83 questions from two radiologists, with fictional data. Test: radiologists agree with how each question is sorted.
+2. **Connect.** Read-only feeds, staff sign-on, the department's own policies, a security and privacy review. Test: it answers the 83 questions from real records in a test system.
 3. **Listen only.** It drafts an answer to every real question and nobody relies on the drafts. Test: drafts match what staff said, and no urgent call was held.
 4. **Green only.** It answers status, schedule, protocol and signed-report questions on one service. Test: interruptions per shift fall and no wrong answer causes harm.
 5. **Yellow and ahead.** Prepared answers for one-click approval, answers sent before anyone asks, the worry signal. Test: radiologists keep it switched on.
@@ -145,7 +145,7 @@ Each step has a test it must pass before the next. Nothing beyond the first has 
 |---|---|---|
 | 0:00 | The title, one radiologist’s afternoon, 46 interruptions a night, what it costs, chat | Slides 1 to 5 |
 | 0:50 | The known fix | Slide 6 |
-| 1:10 | Live demo: play four of the radiologist’s callers from the “Try one of 82 questions” list (caller 1, 7, 16, and 25, the contrast reaction). Open one answer’s source text. Ask for an unsigned report. Confirm one yellow answer. | App, Live tab |
+| 1:10 | Live demo: play four of the radiologist’s callers from the “Try one of 83 questions” list (caller 1, 7, 16, and 25, the contrast reaction). Open one answer’s source text. Ask for an unsigned report. Confirm one yellow answer. | App, Live tab |
 | 2:10 | The turn: "the questions are the signal" | Slide 9 |
 | 2:25 | Press N twice for the worry signal | App |
 | 2:55 | Press P, decide the three early questions, press A | App |
