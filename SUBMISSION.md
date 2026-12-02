@@ -36,7 +36,7 @@ It is built from two radiologists’ lists of what a reading room is asked, in s
 
 Of 83 sample questions from two radiologists, the prototype answers 51 in full, prepares 26 for the radiologist to confirm, and sends 6 to the radiologist in person. One radiologist sorted the other’s 25 callers into zones, and the prototype follows that sorting: of those 26 calls, 13 are answered in full, 8 are confirmed between cases, 3 possible report errors go to the top of the signing radiologist’s list, and 2 interrupt at once.
 
-It also saves the radiologist's own lookups. A Brief for each exam gathers what they would otherwise leave the images to find: surgical notes, radiation therapy, medications, immune status, lines and tubes, labs, prior reports and microbiology. For a critical result, it pages the ordering clinician and writes the documentation line with the date and time.
+It also saves the radiologist's own lookups. A chart summary for each exam (the Chart tab) gathers what they would otherwise leave the images to find: surgical notes, radiation therapy, medications, immune status, lines and tubes, labs, prior reports and microbiology. For a critical result, it pages the ordering clinician and writes the documentation line with the date and time.
 
 It then uses the questions as information:
 
@@ -136,7 +136,7 @@ Each step has a test it must pass before the next. Nothing beyond the first has 
 2. (10 to 25 s) The Live screen. "QuietRead is an AI reading room coordinator. It answers from the record, prepares clinical answers for approval, and puts through only what is urgent."
 3. (25 to 40 s) Type "What does Helen Novak's chest X-ray show?" It refuses, because the report is unsigned. Approve one prepared answer.
 4. (40 to 55 s) Press N twice. "Three teams ask about one patient. Nobody says urgent. His scan moves from fourth to first."
-5. (55 to 70 s) Switch on "Answer before they call" and play. "Most questions are predictable, so it answers them first. Forty-six questions become thirty-six."
+5. (55 to 70 s) Switch on "Stay one step ahead" and play. "Most questions are predictable, so it answers them first. Forty-six questions become thirty-six."
 6. (70 to 75 s) "QuietRead. Every call answered. No read interrupted."
 
 # Five-minute presentation run sheet
@@ -149,7 +149,7 @@ Each step has a test it must pass before the next. Nothing beyond the first has 
 | 2:10 | The turn: "the questions are the signal" | Slide 9 |
 | 2:25 | Press N twice for the worry signal | App |
 | 2:55 | Press P, decide the three early questions, press A | App |
-| 3:40 | Shift report: 46 questions become 36 | App, Shift report tab |
+| 3:40 | The shift so far: 46 questions become 36 | App, Today tab |
 | 4:00 | What it is worth, safety | Slides 12 and 13 |
 | 4:30 | How it is built, and the five steps to a department | Slides 14 and 15 |
 | 4:50 | Close, with the ask | Slide 16 |

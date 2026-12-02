@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuietRead: the pitch</title>
-<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=20261202a">
 <style>
   :root { --bg:#0e1116; --pane:#161a22; --pane-2:#1e232d; --line:#2a303c; --ink:#e8eaf0; --ink-2:#aab1c0; --muted:#7b8496;
           --mint:#4fd1b5; --coral:#f0706a; --amber:#e8b04a; --blue:#6ea8fe; --notes: 340px; }
@@ -216,6 +216,9 @@
   }
   .team { margin-top: 2.4vh; font-size: clamp(14px, 1.2vw, 18px); color: var(--ink-2); }
   .team b { color: var(--ink); font-weight: 600; }
+  .mark { width: clamp(64px, 7vw, 108px); height: auto; margin-bottom: 2.4vh; border-radius: 23%; box-shadow: 0 10px 30px rgba(10, 108, 240, 0.28); }
+  .mark.small { width: clamp(44px, 4.4vw, 68px); margin-bottom: 2vh; }
+  .bar-mark { width: 22px; height: 22px; vertical-align: -6px; margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -223,6 +226,7 @@
 
 <section class="slide">
   <p class="eyebrow">An AI reading room coordinator</p>
+  <img class="mark" src="logo.svg?v=20261202a" alt="QuietRead logo">
   <div class="brand">Quiet<b>Read</b></div>
   <p class="sub">Every call answered. No read interrupted.</p>
   <p class="team">Clinical leads: <b>Mannudeep K Kalra, MD</b> and <b>Prashant Nagpal, MD FSCCT</b><br>Project lead: <b>Mahesh Ranganath</b></p>
@@ -352,10 +356,12 @@
     <li>Played live from that list: caller 1 (images not in yet), caller 7 (520 lb patient), caller 16 (pregnant, head CT), caller 25 (contrast reaction).</li>
     <li>Two red examples: a stroke code and a contrast reaction. Both reach the radiologist at once. QuietRead gets out of the way.</li>
     <li>Each answer opens to the exact source text it came from.</li>
+    <li>Each question goes to the radiologist who owns it: whoever signed the report, whose list the exam is on, or the section on the call schedule.</li>
+    <li>“Viewing as” shows one radiologist’s own screen. They see only their own items.</li>
     <li>A yellow answer is confirmed with one click.</li>
     <li>A signed report is quoted. An unsigned one is never shared.</li>
     <li>An image check goes to the top of the queue. A contrast reaction goes straight through.</li>
-    <li>Brief: the chart for the exam being read, already gathered.</li>
+    <li>Chart: what the radiologist would look up for the exam being read, already gathered.</li>
     <li>It quotes the record. It never forms an opinion.</li>
   </ul>
 </section>
@@ -393,7 +399,7 @@
 
 <section class="slide">
   <p class="eyebrow">Listening, part two</p>
-  <h2>Most questions are predictable, so answer them first.</h2>
+  <h2>One step ahead: most questions are predictable, so answer them first.</h2>
   <div class="journey">
     <div class="stage-card"><i>1</i><b>Ordered</b><span>Is this the right scan?</span></div>
     <div class="stage-card"><i>2</i><b>Booked</b><span>Contrast? Safe to scan?</span></div>
@@ -512,11 +518,12 @@
 </section>
 
 <section class="slide">
+  <img class="mark small" src="logo.svg?v=20261202a" alt="">
   <p class="sub" style="margin:0 0 3vh">We can’t train more radiologists by next year.</p>
   <h1>We can give back <span class="mint">the hours the phone takes.</span></h1>
   <p class="sub">QuietRead. Every call answered. No read interrupted.</p>
   <p class="sub" style="font-size:17px;max-width:48ch"><b>Our ask:</b> one pilot site to run it in listen-only mode, and your feedback.</p>
-  <a class="btn" href="index.html#live">Open the demo</a>
+  <a class="btn" href="index.html">Open the demo</a>
   <ul class="say">
     <li>We can’t train more radiologists by next year.</li>
     <li>We can give back the hours the phone takes from whoever is covering it.</li>
@@ -530,7 +537,7 @@
 
 <aside id="notes"><h3>Key points</h3><ul id="notes-list"></ul><p class="src" id="notes-src"></p></aside>
 <div class="bar">
-  <span><kbd>←</kbd><kbd>→</kbd> move <kbd>N</kbd> key points <kbd>F</kbd> full screen</span>
+  <span><img class="bar-mark" src="logo.svg?v=20261202a" alt=""><kbd>←</kbd><kbd>→</kbd> move <kbd>N</kbd> key points <kbd>F</kbd> full screen</span>
   <button id="prev" aria-label="Previous slide">‹</button>
   <div class="dots" id="dots"></div>
   <span id="count"></span>

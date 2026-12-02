@@ -40,11 +40,15 @@ Of the 83 sample questions, the prototype answers 51 in full, prepares 26 for th
 | An order moving from booked to scanned to signed | Sends the predictable answer ahead, or puts the decision to the radiologist early. |
 | Three different teams asking about one patient | Moves that scan to the top of the reading list and says why. |
 
+## Who a question goes to
+
+Every question is routed to one radiologist: whoever signed the report, or whose list the exam is on, or the section the question is about on the call schedule, or the duty radiologist. The **Viewing as** picker in the top bar shows the whole reading room or one radiologist’s own screen: their quiet queue, their chart list and their own shift so far. In a department this would be a small panel beside PACS, so nobody keeps a page open.
+
 ## For the radiologist's own lookups
 
-The **Questions** tab lists every question the two radiologists gave us, by group, with the zone each one lands in. Click a question to see it handled on the Live screen.
+The **Radiologists’ questions** tab, set apart at the end of the tab bar under “Built from”, is the data the demo was built from. It lists every question the two radiologists gave us, by group, with the zone each one lands in. Click a question to see it handled on the Live screen.
 
-A second radiologist listed what they look up for themselves while reporting. The **Brief** tab gathers it for the exam being read: surgical notes, radiation therapy, medications of note, immune status, lines and tubes, lab values, prior reports and microbiology, each with its date and source, and with items that matter for this exam flagged.
+A second radiologist listed what they look up for themselves while reporting. The **Chart** tab gathers it for the exam being read: surgical notes, radiation therapy, medications of note, immune status, lines and tubes, lab values, prior reports and microbiology, each with its date and source, and with items that matter for this exam flagged.
 
 The same tab handles a critical result: it pages the ordering clinician, and when they have called back it writes the documentation line with the date and time.
 

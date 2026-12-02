@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="QuietRead">
-  <!-- An app icon: a white Q on a blue rounded square. -->
+  <!-- An app icon: a white Q on a blue rounded square, with a small R for "Read" inside its bowl. -->
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#3aa0ff"/>
@@ -7,5 +7,8 @@
     </linearGradient>
   </defs>
   <rect width="32" height="32" rx="7.4" fill="url(#g)"/>
-  <text x="16" y="23.4" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">Q</text>
+  <g font-family="'Segoe UI', -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="16" y="24.6" font-size="27">Q</text>
+    <text x="16.1" y="17.9" font-size="8.6">R</text>
+  </g>
 </svg>

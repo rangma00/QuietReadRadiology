@@ -430,5 +430,26 @@
       exam && exam.status === 'signed' ? `The signed report from ${exam.signedAt} says: “${impression(exam)}” ` : '');
   }
 
-  QR.brain = { handle, findExam };
+  /* Which radiologist a question belongs to.
+   * 1. A signed report: whoever signed it.  2. An exam on someone's list: that reader.
+   * 3. Otherwise the section the question is about, from the call schedule.  4. Otherwise the duty radiologist. */
+  const SECTIONS = [
+    ['cardiac', /coronary|ccta|cardiac|heart rate|\bhr\b|stress test|beta.?blocker|nitro/i],
+    ['musculoskeletal', /knee|shoulder|\bhip\b|ankle|prosthes|musculoskeletal|\bjoint\b/i],
+    ['neuro', /\bhead\b|brain|stroke|spine|seizure|neuro|orbit/i],
+    ['chest', /chest|lung|pulmonary|\bpe\b|hrct|nodule|thorac|aort/i],
+    ['body', /abdom|pelvi|liver|kidney|renal|append|mrcp|bowel|hernia|enterograph|biphasic|bosniak|li-?rads/i],
+  ];
+  function bySection(text) {
+    const hit = SECTIONS.find(([, re]) => re.test(text));
+    const r = hit && QR.rota.find((x) => x.area === hit[0]);
+    return r ? r.who : null;
+  }
+  function owner(text) {
+    const exam = findExam(text);
+    if (exam) return exam.signedBy || exam.reader || bySection(`${exam.proc} ${exam.exam}`) || QR.duty;
+    return bySection(norm(text)) || QR.duty;
+  }
+
+  QR.brain = { handle, findExam, owner };
 })();

@@ -25,15 +25,16 @@
     playing: null,
     speak: false,
     seq: 0,
-    predict: false,    // answer before they call
+    as: 'all',         // whose screen this is: 'all' for the whole reading room, or one radiologist's name
+    predict: false,    // stay one step ahead: answer before they call
     ahead: [],         // foreseen questions and what was done about them (see journey.js)
     asks: {},          // patient -> recent askers, for the worry signal
     signals: [],       // scans moved up because several teams asked
     typed: '',         // what is in the "ask the coordinator" box
     bucket: 0,         // which group of sample questions is showing
     doc: 'contrast',   // which document is open on the knowledge base tab
-    qgroup: -1,        // which group is open on the Questions tab; -1 shows all
-    brief: null,       // accession of the exam open on the Brief tab
+    qgroup: -1,        // which group is open on the Radiologists' questions tab; -1 shows all
+    brief: null,       // accession of the exam open on the Chart tab
     crit: {},          // critical results being communicated: accession -> { stage, at }
   };
 
@@ -53,8 +54,12 @@
 
   /* At the start, look at every open order and deal with the questions it will raise. */
   function sweep() {
-    S.ahead = S.predict ? QR.foresee().map((it, i) => Object.assign({ id: 'a' + i, status: it.outcome === 'sent' ? 'sent' : 'decide', draft0: it.draft }, it)) : [];
+    S.ahead = S.predict ? QR.foresee().map((it, i) => Object.assign({ id: 'a' + i, status: it.outcome === 'sent' ? 'sent' : 'decide', draft0: it.draft, owner: QR.brain.owner(it.patient) }, it)) : [];
   }
+  /* Whose screen this is. Everything that counts or lists questions goes through mine(). */
+  const mine = (x) => S.as === 'all' || x.owner === S.as;
+  const forWho = (o) => (S.as === 'all' && o ? ` · for ${esc(o)}` : '');
+
   function stop() { clearInterval(S.playing); S.playing = null; }
   function restart() {
     stop();
@@ -87,7 +92,7 @@
     const asks = (S.asks[exam.patient] = (S.asks[exam.patient] || []).filter((a) => entry.at - a.at <= WORRY.windowMin));
     if (!asks.some((a) => a.team === entry.caller)) asks.push({ at: entry.at, team: entry.caller });
     if (asks.length >= WORRY.teams && exam.status === 'queued' && exam.queuePos > 1 && !S.signals.some((s) => s.patient === exam.patient)) {
-      S.signals.push({ id: 's' + (S.signals.length + 1), at: entry.at, patient: exam.patient, exam: exam.exam,
+      S.signals.push({ id: 's' + (S.signals.length + 1), at: entry.at, patient: exam.patient, exam: exam.exam, owner: exam.reader || QR.duty,
         teams: asks.map((a) => a.team), span: entry.at - asks[0].at, from: exam.queuePos, seen: false });
       exam.queuePos = 1; exam.waitMin = 5;
     }
@@ -99,14 +104,14 @@
 
     // The answer already went out, so this question is never asked. It is logged to show what was avoided.
     if (early && early.status !== 'decide') {
-      const entry = { id: ++S.seq, at: call.at, via: call.via, caller: call.caller, role: call.role, text: call.text, kind: 'headed', status: 'headed',
+      const entry = { id: ++S.seq, at: call.at, via: call.via, caller: call.caller, role: call.role, text: call.text, owner: QR.brain.owner(call.text), kind: 'headed', status: 'headed',
         label: 'Answered ahead', reply: early.status === 'sent' ? early.message : early.finalReply, source: 'Sent before anyone asked' };
       S.calls.push(entry);
       return entry;
     }
 
     const r = QR.brain.handle(call);
-    const entry = Object.assign({ id: ++S.seq, at: call.at, via: call.via, caller: call.caller, role: call.role, text: call.text, status: r.kind }, r);
+    const entry = Object.assign({ id: ++S.seq, at: call.at, via: call.via, caller: call.caller, role: call.role, text: call.text, status: r.kind, owner: QR.brain.owner(call.text) }, r);
     // The radiologist was asked early but has not decided yet: this question joins that pending decision.
     if (early && (r.kind === 'held' || r.kind === 'confirm')) {
       entry.aheadId = early.id;
@@ -120,7 +125,7 @@
       entry.reply = entry.reply.replace('{time}', clock(S.now));
       if (done) QR.criticalLog.push({ patient: e.patient, text: `${e.reader} spoke to ${e.orderedBy} at ${clock(S.now)}. The result was read back.` });
     }
-    if (r.note) S.notes.push(Object.assign({ id: 'n' + entry.id, at: call.at, from: call.caller, done: false }, r.note));
+    if (r.note) S.notes.push(Object.assign({ id: 'n' + entry.id, at: call.at, from: call.caller, done: false, owner: entry.owner }, r.note));
     if (r.kind === 'through') {
       S.longestQuiet = Math.max(S.longestQuiet, call.at - S.quietSince);
       S.quietSince = call.at;
@@ -145,19 +150,22 @@
     return receive(c);
   }
 
-  const pending = () => S.calls.filter((c) => c.status === 'held' && !c.aheadId);
-  const toConfirm = () => S.calls.filter((c) => c.status === 'confirm');
-  const earlyPending = () => S.ahead.filter((a) => a.status === 'decide');
-  const urgentLive = () => S.calls.filter((c) => c.status === 'through');
-  const freshSignals = () => S.signals.filter((s) => !s.seen);
-  const openNotes = () => S.notes.filter((n) => !n.done);
-  const quietNow = () => S.now - S.quietSince;
+  const pending = () => S.calls.filter((c) => c.status === 'held' && !c.aheadId && mine(c));
+  const toConfirm = () => S.calls.filter((c) => c.status === 'confirm' && mine(c));
+  const earlyPending = () => S.ahead.filter((a) => a.status === 'decide' && mine(a));
+  const urgentLive = () => S.calls.filter((c) => c.status === 'through' && mine(c));
+  const freshSignals = () => S.signals.filter((s) => !s.seen && mine(s));
+  const openNotes = () => S.notes.filter((n) => !n.done && mine(n));
+  // Interruptions as this screen's radiologist felt them: the times an urgent call was put through.
+  const breaks = () => S.calls.filter((c) => c.kind === 'through' && mine(c)).map((c) => c.at);
+  const quietNow = () => S.now - Math.max(START, ...breaks());
+  const longestQuiet = () => { const t = [START, ...breaks(), S.now]; return Math.max(...t.slice(1).map((x, i) => x - t[i])); };
   const needsCount = () => pending().length + toConfirm().length + earlyPending().length + urgentLive().length + freshSignals().length + openNotes().length;
 
   function stats() {
-    const real = S.calls.filter((c) => c.status !== 'headed');
+    const all = S.calls.filter(mine), real = all.filter((c) => c.status !== 'headed');
     const z = (zone) => real.filter((c) => c.zone === zone).length;
-    const headed = S.calls.length - real.length;
+    const headed = all.length - real.length;
     const through = real.filter((c) => c.kind === 'through').length;
     const green = z('green'), yellow = z('yellow'), red = z('red');
     const byBucket = {};
@@ -166,10 +174,10 @@
       n: real.length, headed, through, green, yellow, red, byBucket,
       handoffs: red - through,
       per10: (real.length / QR.exams.length) * 10,
-      sentAhead: S.ahead.filter((a) => a.status === 'sent').length,
+      sentAhead: S.ahead.filter((a) => a.status === 'sent' && mine(a)).length,
       // green and answered-ahead save the whole call; yellow and non-urgent handoffs save all but the click
       minutes: (green + headed) * MIN_FULL + (yellow + (red - through)) * (MIN_FULL - MIN_CLICK),
-      longest: Math.max(S.longestQuiet, quietNow()),
+      longest: longestQuiet(),
     };
   }
 
@@ -193,12 +201,12 @@
     let g = `<line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" class="tl-base"/>`;
     for (let m = START; m < END; m += 60) g += `<line x1="${x(m)}" x2="${x(m)}" y1="${base - 4}" y2="${base + 4}" class="tl-tick"/><text x="${x(m) + 4}" y="${H - 4}" class="tl-label">${clock(m)}</text>`;
     if (S.calls.length) g += `<line x1="${x(S.now)}" x2="${x(S.now)}" y1="4" y2="${H - 16}" class="tl-now"/>`;
-    for (const c of S.calls) {
+    for (const c of S.calls.filter(mine)) {
       const tip = `${clock(c.at)} · ${esc(c.caller)} · ${LABEL[c.status]}`;
       if (c.kind === 'through') g += `<g class="tl-spike" data-tip="${tip}"><line x1="${x(c.at)}" x2="${x(c.at)}" y1="${base}" y2="9"/><circle cx="${x(c.at)}" cy="8" r="5.5"/></g>`;
       else g += `<circle cx="${x(c.at)}" cy="${base + 15}" r="5.5" class="tl-dot ${dotClass(c)}" data-tip="${tip}"/>`;
     }
-    for (const s of S.signals) {
+    for (const s of S.signals.filter(mine)) {
       const cx = x(s.at);
       g += `<path d="M${cx} ${base - 8}L${cx + 8} ${base}L${cx} ${base + 8}L${cx - 8} ${base}Z" class="tl-signal" data-tip="${clock(s.at)} · ${s.teams.length} teams asked about ${esc(s.patient)} · scan moved up"/>`;
     }
@@ -216,7 +224,8 @@
       : c.status === 'declined' ? 'Not shared'
       : c.zone === 'yellow' ? 'Yellow: logged for the radiologist' : 'Green';
     const dot = c.kind === 'through' || c.status === 'held' ? 'red' : c.zone === 'yellow' ? 'yellow' : c.status === 'declined' ? 'grey' : 'green';
-    return `<small class="foot"><i class="dot ${dot}"></i>${word}${c.source && c.kind !== 'through' ? ' · ' + esc(c.source) : ''}</small>`;
+    const routed = c.owner && (c.kind === 'through' || c.zone !== 'green' || ['confirm', 'confirmed', 'held', 'approved', 'callback'].includes(c.status)) ? ` · to ${esc(c.owner)}` : '';
+    return `<small class="foot"><i class="dot ${dot}"></i>${word}${routed}${c.source && c.kind !== 'through' ? ' · ' + esc(c.source) : ''}</small>`;
   }
 
   /* The exact text an answer came from, folded under the reply. Looked up from the source line, e.g. "Contrast policy: Kidney function". */
@@ -244,41 +253,41 @@
     return `<details class="record"><summary>What the record says</summary>${basis.map((b) => `<b>${esc(b.label)}</b><span>${esc(b.text)}</span>`).join('')}</details>`;
   }
   const noteCard = (n) => `
-      <div class="card note ${n.priority ? 'priority' : ''}"><p class="kicker">${esc(n.type)}</p>
+      <div class="card note ${n.priority ? 'priority' : ''}"><p class="kicker">${esc(n.type)}${forWho(n.owner)}</p>
         <h3>${esc(n.title)}</h3><p>${esc(n.detail)}</p>
         <div class="row"><button class="btn small ${n.priority ? 'primary' : ''}" data-act="note-done" data-id="${n.id}">${n.priority ? 'Checked' : 'Done'}</button></div></div>`;
 
   function queueCards() {
     const cards = [];
     for (const c of urgentLive()) cards.push(`
-      <div class="card urgent"><p class="kicker">Red · put through</p>
+      <div class="card urgent"><p class="kicker">Red · put through${forWho(c.owner)}</p>
         <h3>${esc(c.summary)}</h3>
         <div class="row"><button class="btn danger small" data-act="take" data-id="${c.id}">Take the call</button></div></div>`);
     for (const n of openNotes().filter((x) => x.priority)) cards.push(noteCard(n));
     for (const s of freshSignals()) cards.push(`
-      <div class="card worry"><p class="kicker">Worry signal</p>
+      <div class="card worry"><p class="kicker">Worry signal${forWho(s.owner)}</p>
         <h3>${s.teams.length} teams asked about ${esc(s.patient)} in ${s.span} minutes</h3>
         <p>Nobody said urgent. The ${esc(s.exam)} moved from ${ordinal(s.from)} to 1st in your list.</p>
         <div class="row"><button class="btn small" data-act="seen" data-id="${s.id}">Got it</button></div></div>`);
     for (const a of earlyPending()) cards.push(`
-      <div class="card draft early"><p class="kicker">Before anyone asks</p>
+      <div class="card draft early"><p class="kicker">Before anyone asks${forWho(a.owner)}</p>
         <h3>${esc(a.question)}</h3><p>${esc(a.patient)}, ${esc(a.exam)}</p>
         ${record(a.basis)}
         <textarea id="reply-${a.id}" aria-label="Your decision">${esc(a.draft)}</textarea>
         <div class="row"><button class="btn primary small" data-act="decide" data-id="${a.id}">Approve and send</button></div></div>`);
     for (const c of toConfirm()) cards.push(`
-      <div class="card confirm"><p class="kicker">Yellow · confirm</p>
+      <div class="card confirm"><p class="kicker">Yellow · confirm${forWho(c.owner)}</p>
         <h3>${esc(c.text)}</h3><p>${esc(c.caller)} was given the policy answer.</p>
         ${record([{ label: c.source, text: c.policy }])}
         <div class="row"><button class="btn primary small" data-act="confirm" data-id="${c.id}">Confirm</button><button class="btn small" data-act="change" data-id="${c.id}">Change</button></div></div>`);
     for (const c of pending()) cards.push(`
-      <div class="card draft"><p class="kicker">${c.zone === 'red' ? 'Red · not urgent' : 'Yellow · your answer'}</p>
+      <div class="card draft"><p class="kicker">${c.zone === 'red' ? 'Red · not urgent' : 'Yellow · your answer'}${forWho(c.owner)}</p>
         <h3>${esc(c.text)}</h3><p>${esc(c.caller)}</p>
         ${record(c.draft.basis)}
         <textarea id="reply-${c.id}" aria-label="Your reply" placeholder="Write your reply…">${esc(c.draft.text)}</textarea>
         <div class="row"><button class="btn primary small" data-act="approve" data-id="${c.id}">Send</button><button class="btn small" data-act="callback" data-id="${c.id}">I’ll call back</button></div></div>`);
     for (const n of openNotes().filter((x) => !x.priority)) cards.push(noteCard(n));
-    return cards.length ? cards.join('') : '<div class="empty"><b>Nothing waiting.</b>Keep reading.</div>';
+    return cards.length ? cards.join('') : `<div class="empty"><b>Nothing waiting${S.as === 'all' ? '' : ' for ' + esc(S.as)}.</b>Keep reading.</div>`;
   }
 
   /* The main screen: one status line, the conversation, and the quiet queue. */
@@ -297,7 +306,7 @@
           ${S.predict ? `<span><b>${st.headed}</b> never asked</span>` : ''}
         </div>
         <div class="actions">
-          <label class="switch"><input type="checkbox" data-change="predict" ${S.predict ? 'checked' : ''}><span>Answer before they call</span></label>
+          <label class="switch"><input type="checkbox" data-change="predict" ${S.predict ? 'checked' : ''}><span>Stay one step ahead</span></label>
           <button class="btn small" data-act="reset">Start again</button>
           <button class="btn small" data-act="guide">Guide</button>
           <button class="btn primary small" data-act="next" ${left ? '' : 'disabled'}>${left ? `Next question (${left})` : 'No more questions'}</button>
@@ -305,11 +314,11 @@
       </div>
 
       <section class="pane">
-        <header class="pane-head"><h2>Coordinator</h2><span>The last eight hours of questions by phone and chat, and what QuietRead said. It is ${clock(S.now)}.</span></header>
+        <header class="pane-head"><h2>Coordinator</h2><span>${S.as === 'all' ? 'The last eight hours of questions by phone and chat, and what QuietRead said' : 'Questions that would have reached ' + esc(S.as) + ', and what QuietRead said'}. It is ${clock(S.now)}.</span></header>
         <div class="pane-body" id="feed">
           <div class="feed">
-            ${S.predict ? `<div class="turn"><p class="avoided"><b>${clock(START)} · ${st.sentAhead} answers sent before anyone asked.</b> See “Before they call”.</p></div>` : ''}
-            ${S.calls.map(turn).join('')}
+            ${S.predict ? `<div class="turn"><p class="avoided"><b>${clock(START)} · ${st.sentAhead} answers sent before anyone asked.</b> See “One step ahead”.</p></div>` : ''}
+            ${S.calls.filter(mine).map(turn).join('') || '<p class="norecord">No questions for this radiologist yet in this shift.</p>'}
           </div>
         </div>
         <div class="composer">
@@ -324,13 +333,13 @@
       </section>
 
       <section class="pane needs">
-        <header class="pane-head"><h2>Quiet queue</h2><span>Cleared between cases</span></header>
+        <header class="pane-head"><h2>Quiet queue</h2><span>${S.as === 'all' ? 'Every radiologist’s items. Each sees only their own.' : esc(S.as) + '’s own items, cleared between cases'}</span></header>
         <div class="pane-body">${queueCards()}</div>
       </section>
     </div>`;
   }
 
-  /* ---------------- Before they call: the order's journey in five columns ---------------- */
+  /* ---------------- One step ahead: the order's journey in five columns ---------------- */
 
   function viewAhead() {
     const items = S.predict ? S.ahead : QR.foresee().map((it, i) => Object.assign({ id: 'p' + i, status: 'off' }, it));
@@ -342,9 +351,9 @@
     return `
     <div class="page">
       <div class="page-head">
-        <h1>Before they call</h1>
-        <p>Every order passes through the same stages, and each stage raises the same questions. Where the record holds the answer, QuietRead sends it. Where judgement is needed, it asks the radiologist early.</p>
-        <label class="switch"><input type="checkbox" data-change="predict" ${S.predict ? 'checked' : ''}><span>Answer before they call<small>${S.predict ? 'On' : 'Off: showing what it would do'}</small></span></label>
+        <h1>One step ahead</h1>
+        <p>Answered before anyone asks. Every order passes through the same stages, and each stage raises the same questions. Where the record holds the answer, QuietRead sends it to the person who would have called. Where judgement is needed, it asks the radiologist early.</p>
+        <label class="switch"><input type="checkbox" data-change="predict" ${S.predict ? 'checked' : ''}><span>Stay one step ahead<small>${S.predict ? 'On' : 'Off: showing what it would do'}</small></span></label>
         <div class="minis">
           <div class="mini"><b>${QR.exams.length}</b><span>open orders</span></div>
           <div class="mini"><b>${items.length}</b><span>questions foreseen</span></div>
@@ -366,7 +375,7 @@
     </div>`;
   }
 
-  /* ---------------- Shift report ---------------- */
+  /* ---------------- Today: the shift so far ---------------- */
 
   function bars(rows) {
     const max = Math.max(1, ...rows.map((r) => r[1]));
@@ -377,12 +386,12 @@
     const st = stats();
     return `
     <div class="report">
-      <div class="page-head"><h1>Shift report</h1><p>Without a coordinator, every one of these questions reaches the radiologist in the middle of a read. ${st.per10.toFixed(1)} questions for every 10 orders. It is ${clock(S.now)}, and the shift began at ${clock(START)}. <a href="#live">See each question on the Live tab.</a></p></div>
+      <div class="page-head"><h1>The shift so far${S.as === 'all' ? '' : ': ' + esc(S.as)}</h1><p>${S.as === 'all' ? 'The whole reading room. ' : 'One radiologist’s own shift. '}Without a coordinator, every one of these questions reaches the radiologist in the middle of a read. ${st.per10.toFixed(1)} questions for every 10 orders. It is ${clock(S.now)}, and the shift began at ${clock(START)}. <a href="#live">See each question on the Live tab.</a></p></div>
       <div class="tiles">
         <div class="tile"><span>Interruptions without QuietRead</span><b>${st.n + st.headed}</b><small>one per question</small></div>
         <div class="tile key"><span>Interruptions with QuietRead</span><b>${st.through}</b><small>urgent only</small></div>
         <div class="tile key"><span>Estimated minutes saved</span><b>${Math.round(st.minutes)}</b><small>${MIN_FULL} min a question, ${MIN_CLICK} for one click</small></div>
-        <div class="tile ${S.predict ? 'key' : ''}"><span>Never needed asking</span><b>${st.headed}</b><small>${S.predict ? 'answered before anyone asked' : 'switch on “Answer before they call”'}</small></div>
+        <div class="tile ${S.predict ? 'key' : ''}"><span>Never needed asking</span><b>${st.headed}</b><small>${S.predict ? 'answered before anyone asked' : 'switch on “Stay one step ahead”'}</small></div>
       </div>
       <section class="pane strip">
         <h2>The shift<small>spikes interrupt</small></h2>
@@ -448,7 +457,7 @@
     return `
     <div class="kb">
       <section class="pane">
-        <header class="pane-head"><h2>From the radiologists</h2></header>
+        <header class="pane-head"><h2>What the demo was built from</h2></header>
         <div class="pane-body doclist">
           <button class="${S.qgroup < 0 ? 'on' : ''}" data-act="qgroup" data-id="-1">All questions<small>${flat.length} questions</small></button>
           ${QR.samples.map((g, b) => `<button class="${S.qgroup === b ? 'on' : ''}" data-act="qgroup" data-id="${b}">${esc(g.bucket)}<small>${g.items.length} questions</small></button>`).join('')}
@@ -456,7 +465,7 @@
         </div>
       </section>
       <section class="pane">
-        <header class="pane-head"><h2>${S.qgroup < 0 ? 'Every question we were given' : esc(QR.samples[S.qgroup].bucket)}</h2><span>Click a question to see it handled on the Live screen</span></header>
+        <header class="pane-head"><h2>${S.qgroup < 0 ? 'Every question the radiologists gave us' : esc(QR.samples[S.qgroup].bucket)}</h2><span>The data behind the demo. Click a question to see it handled on the Live screen.</span></header>
         <div class="pane-body qlist">
           ${shown.map(([b, list]) => `${S.qgroup < 0 ? `<h3>${esc(QR.samples[b].bucket)}</h3>` : ''}${list.map(row).join('')}`).join('')}
         </div>
@@ -493,7 +502,7 @@
     </div>`;
   }
 
-  /* ---------------- Brief: what the radiologist would look up, already looked up ---------------- */
+  /* ---------------- Chart: what the radiologist would look up, already looked up ---------------- */
 
   const BRIEF = [
     ['surgery', 'Surgical notes'], ['radiation', 'Radiation therapy: date and region'], ['meds', 'Medications that can cause toxicity'], ['immune', 'Immune status'],
@@ -516,7 +525,8 @@
   function viewBrief() {
     // The exams being read come first, in reading order, then those still to be scanned.
     const rank = (x) => (x.status === 'queued' ? x.queuePos : x.status === 'preliminary' ? 50 : 100);
-    const list = QR.exams.filter((x) => ['queued', 'preliminary', 'scheduled'].includes(x.status)).sort((a, b) => rank(a) - rank(b));
+    const list = QR.exams.filter((x) => ['queued', 'preliminary', 'scheduled'].includes(x.status) && (S.as === 'all' || x.reader === S.as)).sort((a, b) => rank(a) - rank(b));
+    if (!list.length) return `<div class="brief"><section class="pane"><header class="pane-head"><h2>Next on your list</h2><span>0 exams</span></header><div class="pane-body"><p class="norecord">Nothing is waiting on ${esc(S.as)}’s list.</p></div></section><section class="pane"></section></div>`;
     const e = list.find((x) => x.acc === S.brief) || list.find((x) => QR.charts[x.acc]) || list[0];
     const chart = QR.charts[e.acc] || {}, p = QR.protocols[e.acc];
     const flagged = BRIEF.reduce((n, [k]) => n + (chart[k] || []).filter((r) => r[3]).length, 0);
@@ -524,8 +534,8 @@
     return `
     <div class="brief">
       <section class="pane">
-        <header class="pane-head"><h2>Your list</h2><span>${list.length} exams</span></header>
-        <div class="pane-body doclist">${list.map((x) => `<button class="${x.acc === e.acc ? 'on' : ''}" data-act="pick" data-id="${x.acc}">${esc(x.patient)}<small>${esc(x.proc)} · ${esc(where(x))}</small></button>`).join('')}</div>
+        <header class="pane-head"><h2>${S.as === 'all' ? 'Next on every list' : 'Next on your list'}</h2><span>${list.length} exams</span></header>
+        <div class="pane-body doclist">${list.map((x) => `<button class="${x.acc === e.acc ? 'on' : ''}" data-act="pick" data-id="${x.acc}">${esc(x.patient)}<small>${esc(x.proc)} · ${esc(where(x))}</small></button>`).join('')}<p class="foot">Only your own next few exams are listed. In a department the chart follows the exam you have open in PACS, so there is no list to scroll.</p></div>
       </section>
       <section class="pane">
         <header class="pane-head"><h2>${esc(e.patient)}</h2><span>MRN ${e.mrn} · ${esc(e.proc)} · ${esc(e.acc)} · ${esc(e.priority)}</span></header>
@@ -626,12 +636,12 @@
     <div class="guide-box" role="dialog" aria-modal="true" aria-label="Demo guide">
       <h2>Demo guide</h2>
       <ol>
-        <li><b>Start here.</b> It is 13:51, nearly six hours into the shift. 37 questions have come in since 08:00 and three reached the radiologist at once: a possible clot seen by a technologist, a contrast reaction and the stroke code.</li>
+        <li><b>Start on the Live tab.</b> It is 13:51, nearly six hours into the shift. 37 questions have come in since 08:00 and three reached the radiologist at once: a possible clot seen by a technologist, a contrast reaction and the stroke code.</li>
         <li><b>Clear the quiet queue.</b> Confirm the kidney-function answer with one click, and send the reply on the possible report error.</li>
         <li><b>Run one question from each bucket</b> from the “Try a question” list: results, ordering, contrast and MR safety, technologists, the radiologist’s own lookups, logistics. The morning’s 25 callers are one radiologist’s own account of a shift.</li>
         <li><b>Show the guardrails.</b> Ask for an unsigned report, ask as a patient, and send “Patient got hives after contrast”.</li>
         <li><b>Press N twice.</b> A third team asks about Robert Chen. Nobody said urgent, and his scan moves from 4th to 1st.</li>
-        <li><b>Press P</b> for “Answer before they call”, decide the three early questions, press A, then open Shift report: 46 questions become 36.</li>
+        <li><b>Press P</b> for “Stay one step ahead”, decide the three early questions, press A, then open the Today tab: 46 questions become 36.</li>
       </ol>
       <p class="keys"><kbd>N</kbd> next question <kbd>A</kbd> play all <kbd>P</kbd> answer ahead on or off <kbd>R</kbd> start again <kbd>G</kbd> this guide <kbd>1</kbd> to <kbd>8</kbd> tabs</p>
       <button class="btn primary" data-act="guide">Close</button>
@@ -640,7 +650,7 @@
   /* ---------------- Shell ---------------- */
 
   const VIEWS = { live: viewLive, questions: viewQuestions, brief: viewBrief, ahead: viewAhead, report: viewReport, kb: viewKb, evidence: viewEvidence, safety: viewSafety };
-  const TABS = ['live', 'questions', 'brief', 'ahead', 'report', 'kb', 'evidence', 'safety'];
+  const TABS = ['report', 'live', 'brief', 'ahead', 'kb', 'evidence', 'safety', 'questions'];
 
   function render() {
     const h = location.hash.replace(/^#/, '');
@@ -717,6 +727,9 @@
     rec.start();
   }
 
+  const picker = document.getElementById('view-as');
+  if (picker) picker.innerHTML = '<option value="all">Whole reading room</option>' + QR.rota.filter((r) => !/on call|safety/.test(r.area)).map((r) => `<option value="${esc(r.who)}">${esc(r.who)} · ${esc(r.area)}</option>`).join('');
+
   document.addEventListener('click', (ev) => {
     const el = ev.target.closest('[data-act]');
     if (!el) return;
@@ -773,6 +786,7 @@
   document.addEventListener('change', (ev) => {
     const d = ev.target.dataset;
     if (d.change === 'predict') setPredict(ev.target.checked);
+    else if (d.change === 'as') { S.as = ev.target.value; render(); toast(S.as === 'all' ? 'Showing the whole reading room' : 'Showing ' + S.as + '’s screen'); }
     else if (d.calc) { C[d.calc] = Math.max(0, parseFloat(ev.target.value) || 0); render(); }
     else if (d.change === 'sample' && ev.target.value) {
       const [b, i] = ev.target.value.split('|').map(Number), it = QR.samples[b].items[i];

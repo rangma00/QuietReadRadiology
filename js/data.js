@@ -156,6 +156,9 @@
     { area: 'MR safety officer', who: 'M. Tanaka', shift: '07:00 to 15:30', pager: '24455' },
   ];
 
+  /* Who takes questions that belong to no one section, and emergencies at the scanners, today. */
+  QR.duty = 'Dr. Nguyen';
+
   QR.slots = { CT: 'today at 15:40 on CT 3', MRI: 'tomorrow at 07:20 on MR 1', ultrasound: 'today at 16:10', 'X-ray': 'now, as a walk-in' };
   QR.equipment = { down: 'CT 2 is down for a tube replacement until about 15:00.', use: 'Send patients to CT 1 or CT 3. MR 1 and MR 2 are running.' };
   QR.conferences = [
