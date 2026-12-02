@@ -12,20 +12,20 @@ This is a hackathon prototype for the RSNA 2026 Vibe Coding Hackathon. It uses n
 
 Open `index.html` in a browser. Nothing needs installing and there is no server.
 
-- The demo opens at 13:51 on a scripted afternoon, with eleven questions already handled.
-- Press **N** for the next question, type your own, or pick from the “Try a question” list: 56 questions that two radiologists told us the reading room gets, in six groups.
+- The demo opens at 13:51, nearly six hours into one eight-hour shift (08:00 to 16:00), with 37 questions already handled. The morning is one radiologist’s own account of 25 callers; the afternoon is scripted to show the worry signal and answering ahead.
+- Press **N** for the next question, type your own, or pick from the “Try a question” list: 82 questions that two radiologists told us the reading room gets. That is six groups, plus one radiologist’s shift of 25 callers retold in order.
 - Press **G** for the demo guide and the full list of shortcuts.
 - `pitch.html` is the slide deck. Arrow keys move. The key points for each slide show at the side; **N** hides them.
 
 ## Built from what radiologists are asked
 
-Two radiologists gave us the questions a reading room gets, in six groups: results, ordering, contrast and MR safety, technologists, the radiologist’s own lookups while reporting, and logistics. QuietRead sorts every question into one of three zones.
+Two radiologists gave us the questions a reading room gets, in six groups: results, ordering, contrast and MR safety, technologists, the radiologist’s own lookups while reporting, and logistics. One of them also wrote out a whole shift of 25 callers, which added a seventh subject: radiation dose and what to tell worried patients. QuietRead sorts every question into one of three zones.
 
 - **Green:** answered in full from the worklist, the call schedule or a department document.
 - **Yellow:** answered from policy, and the radiologist confirms or changes it with one click, between cases.
 - **Red:** the radiologist in person. Urgent questions are put through at once with a one-line summary. The rest wait in a quiet queue.
 
-Of the 56 sample questions, the prototype answers 38 in full, 17 for the radiologist to confirm or decide, and puts 1 straight through.
+Of the 82 sample questions, the prototype answers 51 in full, prepares 25 for the radiologist to confirm, and sends 6 to the radiologist in person. The first radiologist sorted the second radiologist’s 25 callers into zones, and the prototype follows that sorting. In that shift (26 calls, because the first rings twice), 13 are answered in full, 8 are confirmed between cases, 3 possible report errors go to the top of the signing radiologist’s list with the report and priors open, and 2 interrupt at once: a contrast reaction and a possible clot seen by a technologist.
 
 ## What it does
 
@@ -58,7 +58,7 @@ The same tab handles a critical result: it pages the ordering clinician, and whe
 
 The prototype is the middle of the system: the safety rules, the answers, the quiet queue and the log. The edges are mock data today and standard connections in a department: HL7 feeds for orders, schedule and signed reports, the record's FHIR interface for the chart, the paging system, staff sign-on, and the department's own policies.
 
-The path has five steps, each with a test before the next: prototype (today), connect read-only, listen only, green answers only on one service, then yellow answers and answering ahead. Slides 13 and 14 of `pitch.html` show the architecture and the steps. Nothing beyond the prototype has been done.
+The path has five steps, each with a test before the next: prototype (today), connect read-only, listen only, green answers only on one service, then yellow answers and answering ahead. Slides 14 and 15 of `pitch.html` show the architecture and the steps. Nothing beyond the prototype has been done.
 
 ## The evidence behind it
 
@@ -89,7 +89,7 @@ All sources are from 2019 or later. Each figure was checked against the paper's 
 ## Limits
 
 - Fixed wording rules will mis-sort phrasings they were not written for.
-- The drop in calls shown in the demo comes from a scripted afternoon. It illustrates the mechanism and is not a measurement.
+- The drop in calls shown in the demo (46 questions become 36, 5 interruptions become 4) comes from a scripted shift. It illustrates the mechanism and is not a measurement.
 - Nobody has shown that questions to radiology predict which patient is deteriorating. That is a hypothesis this tool could test.
 - The value estimate assumes QuietRead handles the share of calls a human assistant handled in one study, which has not been measured.
 

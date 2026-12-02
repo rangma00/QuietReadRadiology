@@ -214,6 +214,8 @@
     .bar button { display: inline-grid; place-items: center; width: 44px; height: 36px; border: 0; border-radius: 980px; background: var(--pane-2); color: var(--blue); font: 600 20px/1 inherit; cursor: pointer; }
     .dots { gap: 3px; flex: 1; justify-content: center; } .dots i { width: 9px; }
   }
+  .team { margin-top: 2.4vh; font-size: clamp(14px, 1.2vw, 18px); color: var(--ink-2); }
+  .team b { color: var(--ink); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -223,11 +225,32 @@
   <p class="eyebrow">An AI reading room coordinator</p>
   <div class="brand">Quiet<b>Read</b></div>
   <p class="sub">Every call answered. No read interrupted.</p>
+  <p class="team">Clinical leads: <b>Mannudeep K Kalra, MD</b> and <b>Prashant Nagpal, MD FSCCT</b><br>Project lead: <b>Mahesh Ranganath</b></p>
   <ul class="say">
     <li>Radiologists are interrupted all day by questions, on the phone and in chat.</li>
     <li>Most of those questions don’t need a radiologist to answer them.</li>
     <li>QuietRead is an AI reading room coordinator that answers them.</li>
     <li>And it lets through only the ones that truly need the radiologist.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mannudeep K Kalra, MD: after lunch, on day five of non-stop reporting</p>
+  <h2>“The soul craves for QuietRead.” Then the phone starts.</h2>
+  <div class="msgs">
+    <p>Can you look at a chest CT on my patient? I am looking for pulmonary embolism.</p>
+    <p>The images are still not quite in PACS. Could I call you back?</p>
+    <p>I called a few minutes ago about that chest CT. Could you please have a look?</p>
+    <p>The images have just started to trickle in. Let us have a look. No PE.</p>
+    <p>I have a contrast reaction here. Could you please come asap!</p>
+  </div>
+  <p class="sub" style="font-size:17px;max-width:52ch">Caller 1, twice, and caller 25. In between: 23 more, about kidney function, shields, pregnancy, protocols and reports.</p>
+  <ul class="say">
+    <li>This is one radiologist’s own account of an afternoon. We built from it.</li>
+    <li>Twenty-five callers. The first rang twice, because the images weren’t in yet.</li>
+    <li>Every call was reasonable. Together they took the afternoon.</li>
+    <li>Only one of the calls shown here needed the radiologist that second.</li>
+    <li>In a few minutes we will play these calls back through QuietRead.</li>
   </ul>
 </section>
 
@@ -285,7 +308,7 @@
       <div class="track"><span>Without</span><div><i style="width:100%"></i></div><b>75 min</b></div>
       <div class="track now"><span>With a person</span><div><i style="width:59%"></i></div><b>44 min</b></div></div>
   </div>
-  <p class="cite">Call triage assistant study, J Am Coll Radiol 2020.</p>
+  <p class="cite">Levy, Freeman, Cho, Iyalomhe, Scanlon. J Am Coll Radiol 2020.</p>
   <ul class="say">
     <li>Hospitals already know the fix: someone who takes those calls.</li>
     <li>Interruptions fell by 71%.</li>
@@ -302,14 +325,15 @@
     <div class="tile y"><b class="amber">Yellow</b><span>Answered from policy. The radiologist confirms with one click, between cases.</span></div>
     <div class="tile r"><b class="coral">Red</b><span>The radiologist in person, with who is asking, which patient and why in one line.</span></div>
   </div>
-  <div class="split"><span style="flex:38;background:var(--mint)">38 green</span><span style="flex:17;background:var(--amber)">17 yellow</span><span style="flex:2;background:var(--coral)">1</span></div>
-  <p class="sub" style="font-size:16px;max-width:60ch">56 questions from two radiologists’ own lists of what the reading room is asked.</p>
+  <div class="split"><span style="flex:51;background:var(--mint)">51 green</span><span style="flex:25;background:var(--amber)">25 yellow</span><span style="flex:6;background:var(--coral)">6</span></div>
+  <p class="sub" style="font-size:16px;max-width:60ch">82 questions from two radiologists’ own lists of what the reading room is asked.</p>
   <ul class="say">
-    <li>Two radiologists gave us the questions they get all day, in six groups.</li>
+    <li>Two radiologists gave us the questions they get all day.</li>
     <li>Green: the coordinator answers in full, and names its source.</li>
     <li>Yellow: it answers from policy, and the radiologist confirms with one click.</li>
     <li>Red: straight to the radiologist, with the details already gathered.</li>
-    <li>Of 56 of their questions, 38 are green, 17 yellow, 1 red.</li>
+    <li>Of 82 of their questions, 51 are green, 25 yellow, 6 red. The radiologists did the sorting.</li>
+    <li>Of the 25 callers in that afternoon, two interrupt: a contrast reaction and a possible clot on the table.</li>
   </ul>
 </section>
 
@@ -317,14 +341,17 @@
   <p class="eyebrow">Live demo</p>
   <h2>One screen: the conversation and the quiet queue.</h2>
   <div class="mock">
-    <div class="line"><span><span class="d g"></span>Reading undisturbed for <b>18 min</b></span><span><b>8</b> green</span><span><b>2</b> yellow</span><span><b>1</b> red</span><span><b>1</b> interruption</span></div>
+    <div class="line"><span><span class="d g"></span>Reading undisturbed for <b>18 min</b></span><span><b>21</b> green</span><span><b>9</b> yellow</span><span><b>7</b> red</span><span><b>3</b> interruptions</span></div>
     <div class="box"><h4>Coordinator</h4><p class="q">What did the report say for James Whitfield?</p><p class="a">Signed by Dr. Patel at 09:50, word for word: “No acute intracranial abnormality.”</p><p class="q">Patient got hives after contrast.</p></div>
     <div class="box"><h4>Quiet queue</h4><p class="c r">Red · put through</p><p class="c y">Yellow · confirm · eGFR 26, contrast?</p><p class="c">Image check: patient on the table</p></div>
   </div>
   <a class="btn" href="index.html#live">Open the demo</a>
   <ul class="say">
-    <li>The demo opens at 13:51 with eleven questions already handled.</li>
-    <li>Ten were handled without the radiologist. One was red: a stroke code.</li>
+    <li>The demo opens at 13:51, six hours into an eight-hour shift: 37 questions handled.</li>
+    <li>The morning is the 25 callers from the opening story.</li>
+    <li>Played live from that list: caller 1 (images not in yet), caller 7 (520 lb patient), caller 16 (pregnant, head CT), caller 25 (contrast reaction).</li>
+    <li>Two red examples: a stroke code and a contrast reaction. Both reach the radiologist at once. QuietRead gets out of the way.</li>
+    <li>Each answer opens to the exact source text it came from.</li>
     <li>A yellow answer is confirmed with one click.</li>
     <li>A signed report is quoted. An unsigned one is never shared.</li>
     <li>An image check goes to the top of the queue. A contrast reaction goes straight through.</li>
@@ -375,10 +402,10 @@
     <div class="stage-card"><i>5</i><b>Signed</b><span>Does anything need doing?</span></div>
   </div>
   <div class="versus">
-    <div><strong>20</strong><em>→</em><strong class="to">12</strong><br>questions in the same afternoon</div>
-    <div><strong>3</strong><em>→</em><strong class="to">2</strong><br>interruptions</div>
+    <div><strong>46</strong><em>→</em><strong class="to">36</strong><br>questions in the same shift</div>
+    <div><strong>5</strong><em>→</em><strong class="to">4</strong><br>interruptions</div>
   </div>
-  <p class="cite">A scripted demo afternoon with fictional patients, played with answers sent ahead switched off, then on.</p>
+  <p class="cite">A scripted eight-hour demo shift with fictional patients, played with answers sent ahead switched off, then on.</p>
   <ul class="say">
     <li>Each stage of an order raises the same questions.</li>
     <li>Where the record has the answer, QuietRead sends it before anyone asks.</li>
@@ -397,7 +424,7 @@
     <div class="arrow">→</div>
     <div class="tile g"><div class="num mint">101</div><b>minutes back per shift</b><span>what human assistants returned, 2024</span></div>
   </div>
-  <p class="cite">Hagedorn et al., JACR 2024. Call triage assistant study, JACR 2020. Velleman et al., Eur J Radiol 2024: a net 101 minutes saved in a 7-hour shift. QuietRead’s own effect has not been measured.</p>
+  <p class="cite">Hagedorn et al., JACR 2024. Levy et al., JACR 2020. Velleman et al., Eur J Radiol 2024: a net 101 minutes saved in a 7-hour shift. QuietRead’s own effect has not been measured.</p>
   <ul class="say">
     <li>Take the radiologist on call: 46 interruptions a night.</li>
     <li>A person at the desk handled 71% of them. That would be 33.</li>
@@ -466,8 +493,8 @@
   <p class="eyebrow">From prototype to a department</p>
   <h2 class="small">Five steps, each with a test it has to pass.</h2>
   <div class="path">
-    <div class="step now"><i>Today</i><b>Prototype</b><span>The logic and safety rules, on 56 questions from two radiologists. Fictional data.</span><em>radiologists agree with how each question is sorted.</em></div>
-    <div class="step"><i>Step 1</i><b>Connect</b><span>Read-only feeds for orders, reports, chart and schedule. Staff sign-on. The department’s own policies. Security and privacy review.</span><em>it answers our 56 questions from real records in a test system.</em></div>
+    <div class="step now"><i>Today</i><b>Prototype</b><span>The logic and safety rules, on 82 questions from two radiologists. Fictional data.</span><em>radiologists agree with how each question is sorted.</em></div>
+    <div class="step"><i>Step 1</i><b>Connect</b><span>Read-only feeds for orders, reports, chart and schedule. Staff sign-on. The department’s own policies. Security and privacy review.</span><em>it answers our 82 questions from real records in a test system.</em></div>
     <div class="step"><i>Step 2</i><b>Listen only</b><span>It drafts an answer to every real question. Nobody sees the drafts but the study team.</span><em>drafts match what staff said, and no urgent call was held.</em></div>
     <div class="step"><i>Step 3</i><b>Green only</b><span>It answers status, schedule, protocol and signed-report questions on one service. The rest goes to the radiologist as now.</span><em>interruptions per shift fall and no wrong answer causes harm.</em></div>
     <div class="step"><i>Step 4</i><b>Yellow and ahead</b><span>Prepared answers for one-click approval, answers sent before anyone asks, and the worry signal.</span><em>radiologists keep it switched on.</em></div>
@@ -488,12 +515,15 @@
   <p class="sub" style="margin:0 0 3vh">We can’t train more radiologists by next year.</p>
   <h1>We can give back <span class="mint">the hours the phone takes.</span></h1>
   <p class="sub">QuietRead. Every call answered. No read interrupted.</p>
+  <p class="sub" style="font-size:17px;max-width:48ch"><b>Our ask:</b> one pilot site to run it in listen-only mode, and your feedback.</p>
+  <p class="team">Clinical leads: <b>Mannudeep K Kalra, MD</b> and <b>Prashant Nagpal, MD FSCCT</b><br>Project lead: <b>Mahesh Ranganath</b></p>
   <a class="btn" href="index.html#live">Open the demo</a>
   <ul class="say">
     <li>We can’t train more radiologists by next year.</li>
     <li>We can give back the hours the phone takes from whoever is covering it.</li>
     <li>And use what we hear to read the right scan first.</li>
     <li>QuietRead. Every call answered. No read interrupted.</li>
+    <li>Our ask: a pilot site for listen-only mode, and your feedback.</li>
   </ul>
 </section>
 

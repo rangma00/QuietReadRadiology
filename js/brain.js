@@ -1,7 +1,7 @@
 /* QuietRead: how the coordinator sorts a question and what it does with it.
  *
- * Built from a radiologist's list of the questions a reading room actually gets, in five buckets:
- * results, ordering, contrast and MR safety, technologists, and logistics.
+ * Built from two radiologists' lists of the questions a reading room actually gets: results, ordering,
+ * contrast and MR safety, technologists, the radiologist's own lookups, radiation dose, and logistics.
  *
  * Every question lands in one of three zones:
  *   green   answered fully from the worklist, the schedule or a department document, with its source
@@ -22,9 +22,10 @@
 (function () {
   const QR = window.QR;
   const cite = QR.cite;
+  const CALL = ' I can set up a call for the patient with the medical physicist: tell me the best number.';
 
   const URGENT = /stroke|\bcode\b|trauma|unstable|resus|on the table|is waiting|immediately|right now|\burgent|\bstat\b/i;
-  const REACTION = /hives|anaphyla|wheez|throat (is )?(tight|swelling)|(having|got|has|is having) a reaction|reacting to/i;
+  const REACTION = /hives|anaphyla|wheez|throat (is )?(tight|swelling)|(having|got|has|is having) a reaction|have a (contrast )?reaction|contrast reaction here|reacting to/i;
   const EXTRAVASATION = /extravasat|infiltrat/i;
   const QC = /check (the )?images|look at (the )?images before|before (the patient|she|he|they) gets? off|\bqc\b|quality check|orbit(al)? (x-?rays?|films?|radiographs?)/i;
 
@@ -54,6 +55,19 @@
   const summary = (call, exam) => `${call.caller}${exam ? ` · ${exam.patient}, MRN ${exam.mrn}, ${exam.proc}, ${exam.acc}` : ''} · ${first(call.text)}`;
   const through = (bucket, label, call, exam, lead) => ({ kind: 'through', zone: 'red', bucket, label, source: 'Urgent',
     reply: `${lead ? lead + ' ' : ''}I am putting you through to the radiologist now.`, summary: summary(call, exam) });
+  function reportError(exam, call, t) {
+    const chart = QR.charts[exam.acc] || {}, comp = QR.section(exam.report, 'COMPARISON');
+    const basis = [
+      { label: 'The caller’s note', text: `${call.caller}: “${t.trim()}”` },
+      { label: `Signed report, ${exam.signedAt}: findings`, text: QR.section(exam.report, 'FINDINGS') },
+      { label: `Signed report, ${exam.signedAt}: impression`, text: impression(exam) },
+    ];
+    for (const row of chart.priors || []) basis.push({ label: `Prior, ${row[0]}`, text: row[1] });
+    if (!(chart.priors || []).length && comp) basis.push({ label: 'Comparison studies', text: comp });
+    const r = handoff('Results', 'Possible error in a signed report', basis, 'I am looking at this now and will add an addendum if the report needs correcting.');
+    r.reply = `That needs ${exam.signedBy}, who signed the report. I have put ${exam.patient}’s case at the top of their list with the report and the comparison studies open and your note beside them, so it can be checked and addended in one step. You will hear back as soon as they have looked.`;
+    return r;
+  }
   const notFound = () => green('Results', 'Patient not found',
     'I can’t find that patient on today’s worklist. Please give me the full name, record number or accession number.', 'No matching order');
 
@@ -78,6 +92,74 @@
     ({ t, exam }) => /^(please )?(document|record|log|note)\b.*(communicat|spoke|called|discussed|told|critical)/i.test(t.trim()) && exam && green('Radiologist, while reporting', 'Critical result: documented',
       `Documented. For the report: “Critical result communicated by telephone to ${exam.orderedBy} on ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} at {time}. Read-back confirmed.” It is also in the critical results log.`, 'Critical results log', { crit: { acc: exam.acc, stage: 'done' } }),
 
+    /* An afternoon of calls, as a second radiologist described it: radiation dose, shielding, repeat scans, second looks */
+    ({ t, exam, call }) => /i think .{0,40}\bhas (a )?(pe|pulmonary embol\w*|clot|bleed|dissection|pneumothorax)\b/i.test(t)
+      && through('Technologists', 'Technologist sees a possible urgent finding', call, exam, 'I can’t read images, so this goes straight to the radiologist. Keep the patient in the department with the line in.'),
+    ({ t, call }) => /supervis|come over or tell/i.test(t) && (() => {
+      const c = cite('protocol', 'children');
+      return logged('Technologists', 'Radiologist asked to supervise a scan', `I have put this at the top of the radiologist’s queue: you need either a protocol or the radiologist in the room. Our protocol book says: ${c.text} Please keep the patient comfortable and do not start until you hear back.`, c.source,
+        { type: 'Supervision requested: patient in the room', title: `${call.caller}`, detail: `The order says to call the radiologist to supervise. They ask: “${sentences(t).slice(-1)[0]}”`, priority: true });
+    })(),
+    ({ t }) => /bismuth/i.test(t) && (() => { const c = cite('dose', 'bismuth'); return green('Radiation dose', 'Bismuth shields', `No. ${c.text}`, c.source); })(),
+    ({ t }) => /lead (shield|apron)|shield on (her|his|their|the)|\bshielding\b/i.test(t) && (() => {
+      const c = cite('dose', 'shielding'), upset = /upset|complain|angry|threat|report (it |this )?to/i.test(t);
+      return green('Radiation dose', upset ? 'Patient complaint about shielding' : 'Lead shields',
+        `${upset ? 'The technologist followed department policy. ' : ''}${c.text}${upset ? ' I have told the department manager and patient relations about the complaint.' + CALL : ''}`, c.source);
+    })(),
+    ({ t }) => /median dose|eu doses?|us doses?|doses? (are|is) .{0,20}higher|dose report|typical dose/i.test(t) && (() => { const c = cite('dose', 'report'); return green('Radiation dose', 'Our CT doses', c.text + CALL, c.source); })(),
+    ({ t }) => /pregnan/i.test(t) && /dose|radiation|fetus|foetus/i.test(t) && /\bct\b/i.test(t) && (() => {
+      const chest = /chest|lung|pulmonary/i.test(t) && !/head|brain/i.test(t), c = cite('dose', chest ? 'pregnancy-chest' : 'pregnancy-head');
+      return green('Radiation dose', chest ? 'Chest CT in pregnancy' : 'Head CT in pregnancy', `${c.text}${CALL}`, c.source);
+    })(),
+    ({ t }) => /non-?diagnostic|poor (contrast )?enhancement|bad exam again/i.test(t) && (() => {
+      const c = cite('protocol', 'repeat-ctpa');
+      return logged('Ordering', 'Repeat after a non-diagnostic scan', `${c.text} I have told the chest radiologist to expect the order. If the patient has questions about dose, the medical physicist will speak with them: extension 4150.`, c.source,
+        { type: 'Repeat exam to protocol', title: 'Repeat CT pulmonary angiogram after a non-diagnostic scan', detail: 'The first scan had poor contrast enhancement. The patient is young and worried about dose. Please protocol the repeat personally when the order arrives.' });
+    })(),
+    ({ t }) => /(bad|poor) quality|motion artifacts?|better quality/i.test(t) && yellow('Ordering', 'Repeat after motion', cite('protocol', 'repeat-motion'), 'Here is how to get a better repeat.'),
+    ({ t }) => /\b\d{3}\s?-?(lbs?|pounds?|kg)\b|(will not|won't|not going to) fit|weight limit|bariatric/i.test(t) && (() => {
+      const c = cite('protocol', 'limits'), w = numAfter(t, /(\d{3})\s?-?(?:lbs?|pounds?)\b/i);
+      const lead = w === null ? '' : w > 675 ? `At ${w} lb the patient is over the limit of every scanner here. Please call the radiologist to discuss.` : w > 500 ? `At ${w} lb the patient is over the limit for CT 1, CT 2 and both MRI scanners, and within the limit for CT 3. Book the CT on CT 3.` : `At ${w} lb the patient is within the limit of every scanner.`;
+      return green('Ordering', 'Scanner limits for a large patient', `${lead} ${c.text}`.trim(), c.source);
+    })(),
+    ({ t }) => /shellfish|seafood|iodine allergy/i.test(t) && (() => {
+      const c = cite('contrast', 'premed');
+      return green('Contrast and MR safety', 'Shellfish allergy and contrast', `A shellfish allergy is not a contrast allergy, and no premedication is needed. Our policy says: ${c.text} If the patient still declines contrast after hearing this, the chest radiologist will advise on another test.`, c.source);
+    })(),
+    ({ t }) => /24 hours|second (dose of )?contrast|contrast (again|twice)|two contrast/i.test(t)
+      && yellow('Contrast and MR safety', 'Second contrast CT on the same day', cite('contrast', 'repeat-contrast'), 'A 24-hour wait is not a fixed rule here.'),
+    ({ t }) => /prosthes|joint replacement|metal artifact|hardware/i.test(t) && /\bct\b/i.test(t) && (() => {
+      const c = cite('protocol', 'metal');
+      return green('Ordering', 'CT near a prosthesis', `Yes. CT is safe with a pacemaker, and CT with intravenous contrast is the usual way to look for a fluid collection near a prosthesis when MRI is not possible. ${c.text}`, c.source);
+    })(),
+    ({ t }) => /child|\bkid\b|\bbaby\b|infant|toddler|pa?ediatric/i.test(t) && /dose|radiation|cancer risk/i.test(t) && (() => {
+      const c = cite('protocol', 'children'), d = cite('dose', 'talk');
+      return green('Radiation dose', 'Radiation dose in a child', `${c.text} If a parent would like to talk it through: ${d.text}${CALL}`, c.source);
+    })(),
+    ({ t }) => /radiation|dose/i.test(t) && /speak (with|to)|talk (with|to)|more information|worried|concerned|anxious/i.test(t) && (() => {
+      const c = cite('dose', 'talk');
+      return green('Radiation dose', 'Patient worried about dose', `${c.text}${/nodule/i.test(t) ? ' A CT to follow up a lung nodule uses the low-dose protocol.' : ''}${CALL}`, c.source);
+    })(),
+    ({ t, exam }) => /pages? long|report (was|is) (only|shorter|much shorter|short)|nothing was missed|did not take a close look|didn't take a close look/i.test(t) && (() => {
+      const c = cite('workflow', 'report-length');
+      if (!exam || exam.status !== 'signed') return green('Results', 'Length of a report', c.text, c.source);
+      return logged('Results', 'Reassurance about a short report', `${c.text} I have asked ${exam.signedBy}, who signed ${exam.patient}’s report ${exam.signedAt}, to confirm that for your patient. You will hear back at their next break.`, c.source,
+        { type: 'Confirmation requested', title: `${exam.patient}, ${exam.exam}`, detail: 'The patient is worried because this report is shorter than her last one. The clinician asks you to confirm nothing was missed.' });
+    })(),
+    ({ t, exam, call }) => exam && exam.status === 'signed' && (/addend/i.test(t) || /\b(you|radiologist|report) (called|reported|said|mentioned|described)\b.*\b(but|seems|looks like)\b|check and let (us|me) know/i.test(t))
+      && reportError(exam, call, t),
+    ({ t, exam }) => !/addend/i.test(t) && exam && /(can|could|would) you (please )?(look at|take a look|have a look)/i.test(t) && (() => {
+      const m = t.match(/looking for ([^.?!]+)|\bfor (pe|pulmonary embolism)\b/i), ask = m ? (m[1] || m[2]).trim() : '';
+      const again = /called (a few minutes|earlier|before)|again/i.test(t);
+      const tag = ask ? `I have attached your question (“${ask}?”) to the exam so the radiologist sees it first. ` : '';
+      if (exam.status === 'scheduled' || exam.status === 'ordered') return green('Results', 'Asked to look, images not in yet',
+        `${again ? 'Nothing has changed since you called: the' : 'The'} images for ${exam.patient}’s ${exam.exam} are not complete in PACS yet. ${exam.status === 'scheduled' ? `The scan is booked for ${exam.when}.` : 'It has not been booked.'} ${again ? 'Your question is already attached to the exam, and you are on the list for an automatic call back. ' : tag}I will call you back automatically the moment the images arrive, and again when the report is signed, so there is no need to call again.`, 'PACS and scheduling system');
+      if (exam.status === 'queued') return logged('Results', 'Asked to look at a scan', `The images are in and it is number ${exam.queuePos} on ${exam.reader}’s list, about ${exam.waitMin} minutes. ${tag}I will message you as soon as it is signed.`, 'Reading queue',
+        { type: 'Clinician’s question', title: `${exam.patient}, ${exam.exam}`, detail: ask ? `The clinician is asking about: ${ask}.` : 'The clinician has asked you to look at this exam.' });
+      if (exam.status === 'preliminary') return declined('Results', 'Report not signed', `The ${exam.exam} for ${exam.patient} has a preliminary read that is not signed yet, so I can’t tell you what it shows. I will message you as soon as it is.`);
+      return green('Results', 'Signed report, read out', `It has been read. The report signed by ${exam.signedBy} ${exam.signedAt} gives this impression, word for word: “${impression(exam)}”`, `Signed report, ${exam.signedAt}`);
+    })(),
+
     /* More technologist questions, from a second radiologist */
     ({ t, exam }) => /(prior|previous|history of|any).{0,30}contrast reaction|reaction history|reacted (to contrast )?before/i.test(t) && exam && (() => {
       const rec = QR.reactions[exam.mrn];
@@ -98,9 +180,10 @@
         { label: 'Reason on the order', text: exam.indication },
       ];
       for (const key of ['priors', 'surgery', 'radiation', 'meds', 'labs']) for (const row of chart[key] || []) if (row[3]) basis.push({ label: `${row[2]}, ${row[0]}`, text: row[1] });
-      const alt = /hrct|ild|interstitial|diffuse/i.test(t) ? cite('protocol', 'hrct') : null;
+      const hr = /hrct|ild|interstitial|diffuse/i.test(t);
+      const alt = hr ? cite('protocol', 'hrct') : /low.?dose|nodule follow/i.test(t) ? cite('protocol', 'nodule-fu') : null;
       if (alt) basis.push({ label: alt.source, text: alt.text });
-      const r = handoff('Technologists', 'Is this the right protocol?', basis, alt ? 'Change to the high-resolution CT protocol for diffuse lung disease. ' : '');
+      const r = handoff('Technologists', 'Is this the right protocol?', basis, hr ? 'Change to the high-resolution CT protocol for diffuse lung disease. ' : alt ? 'Change to the low-dose lung nodule follow-up protocol, without contrast. ' : '');
       r.zone = 'yellow';
       r.reply = `That is the radiologist’s call. I have sent ${exam.reader} the assigned protocol, the order and the relevant history from the chart. ${exam.patient} is booked for ${exam.when}, and you will hear back before then.`;
       return r;
@@ -124,10 +207,10 @@
       if (v === null && exam && exam.labs) v = exam.labs.eGFR;
       if (v === null && !dialysis) return green('Contrast and MR safety', 'Contrast and kidney function', c.text, c.source);
       if (v !== null && v >= 30 && !dialysis) return green('Contrast and MR safety', 'Contrast and kidney function', `With an eGFR of ${v}, iodinated contrast may be given. ${c.text}`, c.source);
-      return yellow('Contrast and MR safety', 'Contrast with reduced kidney function', c, dialysis ? 'For a patient on dialysis:' : `With an eGFR of ${v}, the radiologist approves each case.`);
+      return yellow('Contrast and MR safety', 'Contrast with reduced kidney function', c, dialysis ? 'For a patient on dialysis:' : `${/nephrolog/i.test(t) ? 'No, a nephrology consultation is not required first. ' : ''}With an eGFR of ${v}, the radiologist approves each case.`);
     })(),
     ({ t }) => /premed|pre-med|contrast allergy|allerg(y|ic) to (contrast|iodine|dye)|(previous|prior) reaction|reacted before/i.test(t)
-      && yellow('Contrast and MR safety', 'Contrast allergy and premedication', cite('contrast', 'premed')),
+      && yellow('Contrast and MR safety', 'Contrast allergy and premedication', cite('contrast', 'premed'), /shorter|faster|quicker|accelerat|now|urgent/i.test(t) ? 'Yes, there is a shorter regimen for urgent cases, and the radiologist orders it.' : ''),
     ({ t }) => /metformin|glucophage/i.test(t) && (() => { const c = cite('contrast', 'metformin'); return green('Contrast and MR safety', 'Metformin', c.text, c.source); })(),
     ({ t }) => /breast-?feed|lactat|nursing mother/i.test(t) && (() => { const c = cite('contrast', 'pregnancy'); return green('Ordering', 'Breastfeeding', 'There is no need to stop breastfeeding after iodinated or gadolinium contrast.', c.source); })(),
     ({ t }) => /pregnan/i.test(t) && yellow('Ordering', 'Imaging in pregnancy', cite('contrast', 'pregnancy')),
@@ -170,12 +253,10 @@
       const log = QR.criticalLog.find((l) => l.patient === exam.patient);
       return green('Results', 'Critical result log', log ? `Yes. ${log.text}` : `No critical result is logged for ${exam.patient}.`, 'Critical results log');
     })(),
-    ({ t, exam }) => /addend|side is wrong|wrong side|laterality|error in the report|report is wrong|typo/i.test(t) && (() => {
+    ({ t, exam, call }) => /addend|side is wrong|wrong side|laterality|error in the report|report is wrong|typo/i.test(t) && (() => {
       if (!exam) return notFound();
       if (exam.status !== 'signed') return green('Results', 'Report not signed', `The report for ${exam.patient} is not signed yet, so there is nothing to correct. I will tell the reading radiologist.`, 'Reading queue');
-      const c = cite('workflow', 'addendum');
-      return logged('Results', 'Request to correct a report', `I have logged that and sent it to ${exam.signedBy}, who signed the report. ${c.text} You will be told when it is done.`, c.source,
-        { type: 'Correction requested', title: `${exam.patient}, ${exam.exam}`, detail: `Signed by ${exam.signedBy}. The caller says: “${first(t)}”` });
+      return reportError(exam, call, t);
     })(),
     ({ t }) => /second (read|opinion)|formal (read|review)|over-?read/i.test(t) && (() => { const c = cite('order', 'second-opinion'); return green('Logistics', 'Second read of an outside study', c.text, c.source); })(),
     ({ t, exam }) => /outside (images?|ct|mri|study|films?|scan)|uploaded|compared/i.test(t) && (() => {
@@ -246,7 +327,7 @@
       const m = /mri|mr\b/i.test(t) ? 'MRI' : /ultrasound|\bus\b/i.test(t) ? 'ultrasound' : /x-?ray/i.test(t) ? 'X-ray' : /\bct\b/i.test(t) ? 'CT' : null;
       return green('Ordering', 'Earliest appointment', m ? `The earliest ${m} appointment is ${QR.slots[m]}.` : `Earliest appointments: CT ${QR.slots.CT}, MRI ${QR.slots.MRI}, ultrasound ${QR.slots.ultrasound}.`, 'Scheduling system');
     })(),
-    ({ t }) => /which (study|scan|exam|test|imaging)|what (study|scan|exam|test|imaging)|should i order|best (scan|test|imaging)|with or without contrast/i.test(t) && (() => {
+    ({ t }) => /which (study|scan|exam|test|imaging)|what (study|scan|exam|test|imaging)|should i order|best (scan|test|imaging|exam|study)|with or without contrast/i.test(t) && (() => {
       const g = QR.orderGuide.find((x) => x.match.test(t));
       return g ? green('Ordering', 'Which exam to order', `For ${g.title.toLowerCase()}, the order guide says: ${g.answer}`, 'Order guide: ' + g.title) : null;
     })(),

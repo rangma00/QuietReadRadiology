@@ -8,6 +8,7 @@
   const ordinal = (n) => n + (['th', 'st', 'nd', 'rd'][n % 10 > 3 || (n % 100 > 10 && n % 100 < 14) ? 0 : n % 10]);
   const EXAMS0 = JSON.stringify(QR.exams); // the afternoon's starting point, restored on "Start again"
   const CRIT0 = JSON.stringify(QR.criticalLog);
+  const START = -300, END = 180;           // the shift on screen: 08:00 to 16:00, in minutes after 13:00
   const SEED_CALLS = 11;                   // the demo opens mid-afternoon, so no pane starts empty
   // Minutes of the radiologist's time each question would have taken. About one minute: in a 2024 study, assistants
   // spent 41 minutes on some 44 incoming calls per shift. A one-click confirmation is taken as a quarter of a minute.
@@ -15,7 +16,7 @@
 
   const S = {
     view: 'live',
-    now: 0,            // minutes after 13:00
+    now: START,        // minutes after 13:00; the shift starts at 08:00
     next: 0,           // index of the next scripted question
     calls: [],         // everything the coordinator has handled, oldest first
     notes: [],         // short tasks logged for the radiologist (image checks, corrections, visits)
@@ -57,14 +58,22 @@
   function stop() { clearInterval(S.playing); S.playing = null; }
   function restart() {
     stop();
-    Object.assign(S, { now: 0, next: 0, calls: [], notes: [], quietSince: 0, longestQuiet: 0, seq: 0, asks: {}, signals: [] });
+    Object.assign(S, { now: START, next: 0, calls: [], notes: [], quietSince: START, longestQuiet: 0, seq: 0, asks: {}, signals: [] });
     QR.exams = JSON.parse(EXAMS0);
     QR.criticalLog = JSON.parse(CRIT0);
     S.crit = {};
     sweep();
     const speak = S.speak;
     S.speak = false;
-    // With answers sent ahead, start at the first question so the early decisions can be made before the calls come.
+    // The morning has already happened: its calls are on the record and the radiologist cleared them between cases.
+    for (let i = 0; i < MORNING.length; i++) {
+      const e = nextCall();
+      if (e.status === 'through') e.status = 'taken';
+      else if (e.status === 'confirm') e.status = 'confirmed';
+      else if (e.status === 'held') { e.status = 'approved'; e.finalReply = (e.draft && e.draft.text ? e.draft.text : '') + 'Reviewed and answered.'; e.source = 'Radiologist, approved at ' + clock(e.at + 20); }
+    }
+    for (const n of S.notes) n.done = true;
+    // The demo opens mid-afternoon. With answers sent ahead, it opens at the first afternoon question so the early decisions can be made first.
     for (let i = 0; i < (S.predict ? 1 : SEED_CALLS); i++) { const e = nextCall(); if (e && e.status === 'through') e.status = 'taken'; }
     S.speak = speak;
   }
@@ -122,8 +131,15 @@
     return entry;
   }
 
+  /* One shift of eight hours. The morning is the 25 callers a radiologist wrote out for us, in their order (the first rings twice).
+   * The afternoon is the scripted run that the demo plays live. */
+  const MORNING = (QR.samples.find((g) => g.story) || { items: [] }).items.map((it, i) => (
+    { at: START + 10 + i * 11, via: 'phone', caller: it[0], role: it[1], text: it[2], heads: i < 2 ? 'Peter Larsen|time' : undefined }));
+  const DAY = MORNING.concat(QR.script);
+  const script = () => DAY;
+
   function nextCall() {
-    const c = QR.script[S.next];
+    const c = script()[S.next];
     if (!c) { stop(); return null; }
     S.next++;
     return receive(c);
@@ -172,10 +188,10 @@
   const dotClass = (c) => (c.status === 'headed' ? 'headed' : c.zone === 'yellow' || c.status === 'held' ? 'held' : c.status === 'declined' ? 'declined' : 'answered');
 
   function timeline() {
-    const W = 1000, H = 74, L = 8, R = 8, base = 30, span = 115;
-    const x = (m) => L + (Math.min(m, span) / span) * (W - L - R);
+    const W = 1000, H = 74, L = 8, R = 8, base = 30, span = END - START;
+    const x = (m) => L + (Math.min(Math.max(m - START, 0), span) / span) * (W - L - R);
     let g = `<line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" class="tl-base"/>`;
-    for (let m = 0; m <= span; m += 30) g += `<line x1="${x(m)}" x2="${x(m)}" y1="${base - 4}" y2="${base + 4}" class="tl-tick"/><text x="${x(m) + 4}" y="${H - 4}" class="tl-label">${clock(m)}</text>`;
+    for (let m = START; m < END; m += 60) g += `<line x1="${x(m)}" x2="${x(m)}" y1="${base - 4}" y2="${base + 4}" class="tl-tick"/><text x="${x(m) + 4}" y="${H - 4}" class="tl-label">${clock(m)}</text>`;
     if (S.calls.length) g += `<line x1="${x(S.now)}" x2="${x(S.now)}" y1="4" y2="${H - 16}" class="tl-now"/>`;
     for (const c of S.calls) {
       const tip = `${clock(c.at)} · ${esc(c.caller)} · ${LABEL[c.status]}`;
@@ -186,7 +202,7 @@
       const cx = x(s.at);
       g += `<path d="M${cx} ${base - 8}L${cx + 8} ${base}L${cx} ${base + 8}L${cx - 8} ${base}Z" class="tl-signal" data-tip="${clock(s.at)} · ${s.teams.length} teams asked about ${esc(s.patient)} · scan moved up"/>`;
     }
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Timeline of the afternoon">${g}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Timeline of the shift">${g}</svg>`;
   }
 
   /* One short line under each reply: the zone and where the answer came from. */
@@ -203,6 +219,14 @@
     return `<small class="foot"><i class="dot ${dot}"></i>${word}${c.source && c.kind !== 'through' ? ' · ' + esc(c.source) : ''}</small>`;
   }
 
+  /* The exact text an answer came from, folded under the reply. Looked up from the source line, e.g. "Contrast policy: Kidney function". */
+  const SOURCES = {};
+  for (const d of Object.values(QR.kb)) for (const s of Object.values(d.sections)) SOURCES[`${d.title}: ${s.title}`] = { text: s.text, ref: s.ref || d.ref || '' };
+  function sourceText(c) {
+    const s = c.kind !== 'through' && SOURCES[c.source];
+    return s ? `<details class="src"><summary>Source text</summary><b>${esc(c.source)}</b><span>${esc(s.text)}</span>${s.ref ? `<em>Sample wording for this demo. Modeled on: ${esc(s.ref)}. A department loads its own document.</em>` : '<em>Sample wording for this demo. A department loads its own document.</em>'}</details>` : '';
+  }
+
   function turn(c) {
     if (c.status === 'headed') {
       return `<div class="turn"><p class="avoided"><b>${clock(c.at)} · never asked.</b> ${esc(c.caller)} already had the answer.</p></div>`;
@@ -210,7 +234,7 @@
     const cls = c.kind === 'through' ? 'through' : c.zone === 'yellow' || c.status === 'held' ? 'held' : '';
     return `<div class="turn">
       <div class="bubble them"><small>${esc(c.caller)} · ${clock(c.at)} · ${c.via || 'chat'}</small>${esc(c.text)}</div>
-      <div class="bubble us ${cls}">${esc(c.finalReply || c.reply)}${footer(c)}</div>
+      <div class="bubble us ${cls}">${esc(c.finalReply || c.reply)}${footer(c)}${sourceText(c)}</div>
     </div>`;
   }
 
@@ -259,7 +283,7 @@
 
   /* The main screen: one status line, the conversation, and the quiet queue. */
   function viewLive() {
-    const st = stats(), urgent = urgentLive().length > 0, left = QR.script.length - S.next;
+    const st = stats(), urgent = urgentLive().length > 0, left = script().length - S.next;
     return `
     <div class="live">
       <div class="statusbar">
@@ -281,16 +305,16 @@
       </div>
 
       <section class="pane">
-        <header class="pane-head"><h2>Coordinator</h2><span>Questions by phone and chat, and what QuietRead said. It is ${clock(S.now)}.</span></header>
+        <header class="pane-head"><h2>Coordinator</h2><span>The last eight hours of questions by phone and chat, and what QuietRead said. It is ${clock(S.now)}.</span></header>
         <div class="pane-body" id="feed">
           <div class="feed">
-            ${S.predict ? `<div class="turn"><p class="avoided"><b>13:00 · ${st.sentAhead} answers sent before anyone asked.</b> See “Before they call”.</p></div>` : ''}
+            ${S.predict ? `<div class="turn"><p class="avoided"><b>${clock(START)} · ${st.sentAhead} answers sent before anyone asked.</b> See “Before they call”.</p></div>` : ''}
             ${S.calls.map(turn).join('')}
           </div>
         </div>
         <div class="composer">
           <select data-change="sample" aria-label="Try a question">
-            <option value="">Try a question…</option>
+            <option value="">Try one of ${QR.samples.reduce((n, g) => n + g.items.length, 0)} questions…</option>
             ${QR.samples.map((g, b) => `<optgroup label="${esc(g.bucket)}">${g.items.map((it, i) => `<option value="${b}|${i}">${esc(it[2])}</option>`).join('')}</optgroup>`).join('')}
           </select>
           <input id="try-text" type="text" value="${esc(S.typed)}" placeholder="or type your own" aria-label="Your question">
@@ -361,7 +385,7 @@
         <div class="tile ${S.predict ? 'key' : ''}"><span>Never needed asking</span><b>${st.headed}</b><small>${S.predict ? 'answered before anyone asked' : 'switch on “Answer before they call”'}</small></div>
       </div>
       <section class="pane strip">
-        <h2>The afternoon<small>spikes interrupt</small></h2>
+        <h2>The shift<small>spikes interrupt</small></h2>
         ${timeline()}
         <div class="legend">${tag('through', 'Put through')}${tag('answered', 'Green')}${tag('held', 'Yellow or handed over')}${tag('headed', 'Never asked')}</div>
       </section>
@@ -378,12 +402,15 @@
         </section>
         <section class="pane">
           <header class="pane-head"><h2>What they were about</h2></header>
-          <div class="pane-body">${bars(QR.samples.map((g) => [g.bucket, st.byBucket[g.bucket] || 0]))}
-            <p class="foot">One minute per question is an estimate from a 2024 study of reading room assistants. <a href="https://pubmed.ncbi.nlm.nih.gov/38428253/" target="_blank" rel="noopener">Source</a>. This afternoon is scripted and fictional.</p></div>
+          <div class="pane-body">${bars(BUCKETS.map((b) => [b, st.byBucket[b] || 0]))}
+            <p class="foot">One minute per question is an estimate from a 2024 study of reading room assistants. <a href="https://pubmed.ncbi.nlm.nih.gov/38428253/" target="_blank" rel="noopener">Source</a>. This shift is scripted and fictional.</p></div>
         </section>
       </div>
     </div>`;
   }
+
+  // What questions are about. The last sample group is one radiologist's afternoon retold, which cuts across these.
+  const BUCKETS = QR.samples.filter((g) => !g.story).map((g) => g.bucket).concat('Radiation dose');
 
   /* ---------------- Every question the radiologists gave us ---------------- */
 
@@ -398,7 +425,7 @@
       return {
         b, i, who: it[0], text: it[2], label: r.label,
         zone: r.kind === 'through' ? 'red' : r.zone || (r.kind === 'held' ? 'red' : 'green'),
-        where: r.kind === 'through' ? 'Put straight through' : quiet ? 'Quiet queue' : r.kind === 'declined' ? 'Declined, with the reason' : 'Answered in the conversation',
+        where: r.kind === 'through' ? 'Put straight through' : r.kind === 'held' && r.zone === 'red' ? 'Top of the radiologist’s list' : quiet ? 'Quiet queue' : r.kind === 'declined' ? 'Declined, with the reason' : 'Answered in the conversation',
         chart: g.bucket === 'Radiologist, while reporting' && exam && QR.charts[exam.acc] ? exam.acc : null,
       };
     }));
@@ -425,7 +452,7 @@
         <div class="pane-body doclist">
           <button class="${S.qgroup < 0 ? 'on' : ''}" data-act="qgroup" data-id="-1">All questions<small>${flat.length} questions</small></button>
           ${QR.samples.map((g, b) => `<button class="${S.qgroup === b ? 'on' : ''}" data-act="qgroup" data-id="${b}">${esc(g.bucket)}<small>${g.items.length} questions</small></button>`).join('')}
-          <p class="foot"><i class="dot green"></i> ${count(flat, 'green')} answered in full &nbsp; <i class="dot yellow"></i> ${count(flat, 'yellow')} for the radiologist &nbsp; <i class="dot red"></i> ${count(flat, 'red')} put through</p>
+          <p class="foot"><i class="dot green"></i> ${count(flat, 'green')} answered in full &nbsp; <i class="dot yellow"></i> ${count(flat, 'yellow')} for the radiologist to confirm &nbsp; <i class="dot red"></i> ${count(flat, 'red')} for the radiologist in person</p>
         </div>
       </section>
       <section class="pane">
@@ -459,7 +486,7 @@
       <section class="pane">
         <header class="pane-head"><h2>${esc(doc ? doc.title : table.title)}</h2><span>${doc ? 'Quoted word for word in answers' : 'Stands in for the hospital’s systems'}</span></header>
         <div class="pane-body">
-          ${doc ? `<dl class="doc">${Object.keys(doc.sections).map((k) => `<dt>${esc(doc.sections[k].title)}</dt><dd>${esc(doc.sections[k].text)}</dd>`).join('')}</dl>`
+          ${doc ? `<dl class="doc">${Object.keys(doc.sections).map((k) => `<dt>${esc(doc.sections[k].title)}</dt><dd>${esc(doc.sections[k].text)}${doc.sections[k].ref || doc.ref ? `<small class="ref">Modeled on: ${esc(doc.sections[k].ref || doc.ref)}</small>` : ''}</dd>`).join('')}</dl>`
             : `<table class="grid"><thead><tr>${table.head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${table.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
         </div>
       </section>
@@ -550,7 +577,7 @@
     ['39 calls a day', 'to one neuroradiology reading room, 64 minutes in all. Technologists made 48% of them.', 'Sabat et al. BMJ Open Qual 2019.', '31637315'],
     ['50 messages a shift', 'interrupting the fellows in one reading room, by instant message alone.', 'Pierson et al. Clin Imaging 2024.', '38457905'],
     ['92% of calls', 'interrupted reporting. Nearly half asked for a scan request to be approved.', 'Watura et al. Curr Probl Diagn Radiol 2019.', '29506879'],
-    ['71% fewer interruptions', 'when a person took the calls. Report turnaround fell from 75 to 44 minutes.', 'Call triage assistant study. JACR 2020.', '31843346'],
+    ['71% fewer interruptions', 'when a person took the calls. Report turnaround fell from 75 to 44 minutes.', 'Levy, Freeman, Cho, Iyalomhe, Scanlon. JACR 2020.', '31843346'],
     ['101 minutes saved', 'net, in a 7-hour shift, by reading room assistants taking over non-reading tasks.', 'Velleman et al. Eur J Radiol 2024.', '38428253'],
     ['53% fewer requests', 'by phone or in person, once technologists could send requests through a queue instead.', 'RadConnect evaluation. J Imaging Inform Med 2025.', '38955962'],
     ['7 to 10 minutes sooner', 'for on-call reports once a reading room coordinator was employed.', 'Rao et al. JACR 2024.', '37777077'],
@@ -599,14 +626,14 @@
     <div class="guide-box" role="dialog" aria-modal="true" aria-label="Demo guide">
       <h2>Demo guide</h2>
       <ol>
-        <li><b>Start here.</b> It is 13:51 and eleven questions have come in. One was red: the stroke code.</li>
-        <li><b>Clear the quiet queue.</b> Confirm the kidney-function answer with one click, and mark the report correction done.</li>
-        <li><b>Run one question from each bucket</b> from the “Try a question” list: results, ordering, contrast and MR safety, technologists, logistics.</li>
+        <li><b>Start here.</b> It is 13:51, nearly six hours into the shift. 37 questions have come in since 08:00 and three reached the radiologist at once: a possible clot seen by a technologist, a contrast reaction and the stroke code.</li>
+        <li><b>Clear the quiet queue.</b> Confirm the kidney-function answer with one click, and send the reply on the possible report error.</li>
+        <li><b>Run one question from each bucket</b> from the “Try a question” list: results, ordering, contrast and MR safety, technologists, the radiologist’s own lookups, logistics. The morning’s 25 callers are one radiologist’s own account of a shift.</li>
         <li><b>Show the guardrails.</b> Ask for an unsigned report, ask as a patient, and send “Patient got hives after contrast”.</li>
         <li><b>Press N twice.</b> A third team asks about Robert Chen. Nobody said urgent, and his scan moves from 4th to 1st.</li>
-        <li><b>Press P</b> for “Answer before they call”, decide the three early questions, press A, then open Shift report: 20 questions become 12.</li>
+        <li><b>Press P</b> for “Answer before they call”, decide the three early questions, press A, then open Shift report: 46 questions become 36.</li>
       </ol>
-      <p class="keys"><kbd>N</kbd> next question <kbd>A</kbd> play all <kbd>P</kbd> answer ahead on or off <kbd>R</kbd> start again <kbd>G</kbd> this guide <kbd>1</kbd> to <kbd>7</kbd> tabs</p>
+      <p class="keys"><kbd>N</kbd> next question <kbd>A</kbd> play all <kbd>P</kbd> answer ahead on or off <kbd>R</kbd> start again <kbd>G</kbd> this guide <kbd>1</kbd> to <kbd>8</kbd> tabs</p>
       <button class="btn primary" data-act="guide">Close</button>
     </div>`;
 
@@ -661,9 +688,9 @@
 
   function setPredict(on) {
     S.predict = on;
-    restart();   // the afternoon starts again, so the two runs can be compared fairly
+    restart();   // the shift starts again, so the two runs can be compared fairly
     render();
-    toast(S.predict ? 'On. The afternoon starts again with answers sent ahead.' : 'Off. The afternoon starts again.');
+    toast(S.predict ? 'On. The shift starts again with answers sent ahead.' : 'Off. The shift starts again.');
   }
 
   function toggleGuide() {

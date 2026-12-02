@@ -296,7 +296,7 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; font:
 .dot.green { background: var(--mint); } .dot.yellow { background: var(--amber); } .dot.red { background: var(--coral); }
 .bubble .foot { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); font-size: 11.5px; }
 .composer { border-top: 1px solid var(--line); padding-top: 10px; }
-.composer select { max-width: 200px; }
+.composer select { max-width: 250px; }
 details.record { margin: 8px 0 0; padding-left: 0; border-left: 0; }
 details.record summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 details.record b { margin-top: 6px; }
@@ -550,3 +550,12 @@ kbd { background: var(--pane-2); border: 0; border-radius: 6px; color: var(--ink
   .top-note { display: none; }
   .tiles, .facts, .results, .brief-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The exact source text, folded under an answer */
+details.src { margin-top: 6px; font-size: 12.5px; }
+details.src summary { cursor: pointer; font-weight: 600; opacity: 0.9; }
+details.src b, details.src span, details.src em { display: block; margin-top: 4px; }
+details.src span { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.16); line-height: 1.4; }
+details.src em { font-style: normal; opacity: 0.8; font-size: 11.5px; }
+.bubble.us.held details.src span, .bubble.us.through details.src span { background: rgba(0, 0, 0, 0.06); }
+.doc dd small.ref { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
